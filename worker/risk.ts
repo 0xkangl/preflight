@@ -10,7 +10,7 @@
 import type { Env } from "./env";
 import { fetchProxycheck } from "./proxycheck";
 import { ERROR, fail, ok } from "./response";
-import { quotaStub, utcDay } from "./quota";
+import { quotaStub } from "./quota";
 import { fetchAbuseListed } from "./stopforumspam";
 import { verifyTurnstile } from "./turnstile";
 
@@ -49,7 +49,7 @@ export async function handleRisk(
 
   // 配额耗尽是容量状态而非故障：返回 200 让前端优雅降级为「今日额度已用尽」，
   // 用错误码表达会诱导前端当故障重试，反而放大问题（规格 5.3 / docs/api.md 3.2）。
-  const allowed = await quotaStub(env).consume(utcDay(new Date()));
+  const allowed = await quotaStub(env).consume();
   if (!allowed) {
     return ok({ status: "quotaExhausted" });
   }
