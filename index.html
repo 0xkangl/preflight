@@ -23,24 +23,26 @@
       hreflang="x-default"
       href="https://preflight.omnikit.run/"
     />
-    <!-- 防闪白：必须内联、必须在任何样式表加载/渲染前执行。读取 localStorage 里的主题偏好，
-         立刻在 <html> 上打好 data-theme-pref（三态偏好）/ data-theme（二态生效值），
-         CSS 只认后者，深色 token 不必再靠 prefers-color-scheme 驱动。
-         localStorage 访问容错：隐私模式等场景下可能直接抛异常，不能让整页脚本挂掉。 -->
+    <!-- 防闪白：在任何样式表加载/渲染前声明 color-scheme 并同步读取 localStorage。
+         仅 light / dark 视为显式覆盖，其余默认自动跟随系统 prefers-color-scheme。 -->
+    <meta name="color-scheme" content="light dark" />
     <script>
       (function () {
-        var pref = null;
+        var stored = null;
         try {
-          pref = localStorage.getItem("preflight-theme");
+          stored = localStorage.getItem("preflight-theme");
         } catch (e) {}
-        if (pref !== "light" && pref !== "dark") pref = "system";
+        var pref = stored === "light" || stored === "dark" ? stored : null;
         var dark =
           pref === "dark" ||
-          (pref === "system" &&
+          (pref === null &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
-        var el = document.documentElement;
-        el.setAttribute("data-theme-pref", pref);
-        el.setAttribute("data-theme", dark ? "dark" : "light");
+        document.documentElement.setAttribute(
+          "data-theme",
+          dark ? "dark" : "light",
+        );
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute("content", pref || "light dark");
       })();
     </script>
   </head>

@@ -24,11 +24,8 @@ export const ZH_HANS: Copy = {
     guide: "CLI 手册",
     backToTop: "回到顶部",
     theme: {
-      label: "主题",
-      separator: "：",
-      light: "浅色",
-      dark: "深色",
-      system: "跟随系统",
+      switchToLight: "切换为浅色主题",
+      switchToDark: "切换为深色主题",
     },
   },
 
@@ -594,7 +591,7 @@ export const ZH_HANS: Copy = {
         },
         {
           heading: "Cookie 与本地存储",
-          body: "不设 Cookie，不接统计。本地仅在 localStorage 的 preflight-theme 键中保存主题偏好（浅色 / 深色 / 跟随系统），不会离开浏览器；语言完全由 URL 路径决定。",
+          body: "不设 Cookie，不接统计。本地仅在 localStorage 的 preflight-theme 键中保存主题偏好（浅色 / 深色），不会离开浏览器；语言完全由 URL 路径决定。",
         },
         {
           heading: "风险查询不带标记",

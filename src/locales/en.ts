@@ -10,8 +10,8 @@ export const EN = {
   },
 
   nav: {
-    /** 语言切换器无障碍名称的前缀，后接目标语种自称（在 LOCALES 表里，不在文案里翻译），
-     *  拼成「Switch language to 简体中文」（规格 §2 决策 8：单键直切）。 */
+    /** 语言切换器无障碍名称的前缀，后接目标语种简写（在 LOCALES 表里，不在文案里翻译），
+     *  拼成「Switch language to 中文」（单键直切）。 */
     switchLanguageTo: "Switch language to",
     /** 跳过导航链接（规格 §4 要点 6）：键盘用户可跳过顶栏 5 个锚点直达正文。 */
     skipToContent: "Skip to main content",
@@ -28,13 +28,10 @@ export const EN = {
     guide: "CLI guide",
     /** 回顶按钮只有图标，标签给读屏用。 */
     backToTop: "Back to top",
-    /** 主题切换器：三态下拉（浅色/深色/跟随系统），规格 §2 决策 1。 */
+    /** 主题切换器：双态单键直切（浅色/深色），默认无存储时自动跟随系统。 */
     theme: {
-      label: "Theme",
-      separator: ": ",
-      light: "Light",
-      dark: "Dark",
-      system: "Follow system",
+      switchToLight: "Switch to light theme",
+      switchToDark: "Switch to dark theme",
     },
   },
 
@@ -688,7 +685,7 @@ export const EN = {
         },
         {
           heading: "Cookies and local storage",
-          body: "No cookies and no analytics. Only your theme preference (light / dark / system) is saved under preflight-theme in localStorage and never leaves your browser. Language is determined solely by the URL path.",
+          body: "No cookies and no analytics. Only your theme preference (light / dark) is saved under preflight-theme in localStorage and never leaves your browser. Language is determined solely by the URL path.",
         },
         {
           heading: "Untagged risk lookups",

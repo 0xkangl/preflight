@@ -71,3 +71,22 @@ it.each([
     expect(section).toContain("StopForumSpam");
   },
 );
+
+it.each([
+  ["en", "Cookies and local storage", "light / dark"] as const,
+  ["zh-hans", "Cookie 与本地存储", "浅色 / 深色"] as const,
+])(
+  "%s 版隐私说明的本地存储一节声明 preflight-theme 仅保存浅色 / 深色偏好，不再提及跟随系统档",
+  (lang, heading, themeOptions) => {
+    const html = renderLegal(lang, "privacy");
+    const section = html
+      .match(/<section\b[^>]*>.*?<\/section>/gs)
+      ?.find((s) => s.includes(`<h2>${heading}</h2>`));
+
+    expect(section).toBeDefined();
+    expect(section).toContain("preflight-theme");
+    expect(section).toContain(themeOptions);
+    expect(section).not.toContain("system");
+    expect(section).not.toContain("跟随系统");
+  },
+);
