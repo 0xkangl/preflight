@@ -7,7 +7,7 @@
     <title>Privacy · Preflight</title>
     <meta
       name="description"
-      content="What Preflight does and does not do with your data: no accounts, no database, no cookies, no stored check results."
+      content="How Preflight handles your data: no accounts, no database, no cookies, and no stored check results."
     />
     <meta property="og:image" content="https://preflight.omnikit.run/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -27,20 +27,24 @@
       hreflang="x-default"
       href="https://preflight.omnikit.run/privacy/"
     />
+    <meta name="color-scheme" content="light dark" />
     <script>
       (function () {
-        var pref = null;
+        var stored = null;
         try {
-          pref = localStorage.getItem("preflight-theme");
+          stored = localStorage.getItem("preflight-theme");
         } catch (e) {}
-        if (pref !== "light" && pref !== "dark") pref = "system";
+        var pref = stored === "light" || stored === "dark" ? stored : null;
         var dark =
           pref === "dark" ||
-          (pref === "system" &&
+          (pref === null &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
-        var el = document.documentElement;
-        el.setAttribute("data-theme-pref", pref);
-        el.setAttribute("data-theme", dark ? "dark" : "light");
+        document.documentElement.setAttribute(
+          "data-theme",
+          dark ? "dark" : "light",
+        );
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute("content", pref || "light dark");
       })();
     </script>
   </head>

@@ -21,14 +21,14 @@ export type Locale = {
   label: string;
 };
 
-/** 菜单顺序即此处顺序：英文（默认）在前。 */
+/** 顶栏切换简写（英文页切「中文」，中文页切「EN」）；默认英文在前。 */
 export const LOCALES: readonly Locale[] = [
-  { id: "en", path: "", htmlLang: "en", label: "English" },
+  { id: "en", path: "", htmlLang: "en", label: "EN" },
   {
     id: "zh-hans",
     path: "/zh-hans",
     htmlLang: "zh-Hans",
-    label: "简体中文",
+    label: "中文",
   },
 ];
 

@@ -52,6 +52,33 @@ describe("两语种各自是独立静态资源，不是彼此的软 404 兜底",
     expect(html).not.toContain(COPY.site.title);
   });
 
+  it.each([
+    "/",
+    "/zh-hans",
+    "/dns/",
+    "/zh-hans/dns/",
+    "/guide/",
+    "/zh-hans/guide/",
+    "/privacy/",
+    "/zh-hans/privacy/",
+    "/terms/",
+    "/zh-hans/terms/",
+  ])(
+    '%s 在 <head> 中声明 <meta name="color-scheme" content="light dark">（规格：双态主题单键直切）',
+    async (path) => {
+      const response = await SELF.fetch(`https://example.com${path}`);
+      const html = await response.text();
+      const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+      const colorSchemeMeta = head.match(
+        /<meta\b[^>]*\bname="color-scheme"[^>]*\/?>/i,
+      )?.[0];
+
+      expect(response.status).toBe(200);
+      expect(colorSchemeMeta).toBeDefined();
+      expect(colorSchemeMeta).toContain('content="light dark"');
+    },
+  );
+
   // 规格 §3 要求两个入口各自声明同一份 hreflang 集合——用 it.each 对 `/` 与
   // `/zh-hans` 各跑一遍，而不是只测其中一个入口（曾经的缺口：只测过 /zh-hans）。
   it.each(["/", "/zh-hans"])(

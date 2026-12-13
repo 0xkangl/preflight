@@ -9,9 +9,9 @@ use crate::copy::Text;
 
 /// 重装命令是字面 CLI 语法，不随语种变化（与 docs/cli-guide.md §1 同一条命令）。
 #[cfg(windows)]
-const REINSTALL: &str = "powershell -c \"irm https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.ps1 | iex\"";
+const REINSTALL: &str = "powershell -c \"irm https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.ps1 | iex\"";
 #[cfg(not(windows))]
-const REINSTALL: &str = "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.sh | sh";
+const REINSTALL: &str = "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.sh | sh";
 
 /// 执行卸载。顺序刻意：receipt → （--purge 的）配置目录 → 二进制自身。
 /// 二进制放最后，前面任一步失败时它还在，用户修好权限即可重跑（重跑幂等：

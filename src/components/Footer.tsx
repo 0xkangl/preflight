@@ -36,19 +36,18 @@ export function Footer({
           </div>
         </>
       )}
-      {/* 版权行不进 locales：符号、年份、公司名均无语种差异；年份取运行时当前年。
-          公司名指向官网，外站一律新标签 + rel="noopener noreferrer"。 */}
       <p className="footer-copyright">
         <span>
           © {new Date().getFullYear()}{" "}
           <a
             className="footer-company"
-            href="https://changyetech.com"
+            href="https://omnikit.run"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Hangzhou Changye Network Technology Co., Ltd.
+            OmniKit
           </a>
+          . All rights reserved.
         </span>
         {/* 法务两页的入口收在右下角。这里只放法务页：DNS 清单是内容资源不是法务页，
             入口在顶栏（Nav 的 .nav-dns），别再往这一组里加。

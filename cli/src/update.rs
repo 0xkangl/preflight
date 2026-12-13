@@ -14,7 +14,7 @@ use crate::copy::Text;
 /// 「本仓库只有 CLI 发 GitHub Release」这条红线（docs/deployment.md §0）。
 /// 刻意不走 api.github.com——匿名限流每小时 60 次，这个端点没有，且与安装
 /// 通道同域名，代理环境行为一致。
-const DEFAULT_BASE: &str = "https://github.com/changyetech/preflight/releases/latest/download";
+const DEFAULT_BASE: &str = "https://github.com/0xkangl/preflight/releases/latest/download";
 
 #[cfg(windows)]
 const INSTALLER: &str = "preflight-installer.ps1";

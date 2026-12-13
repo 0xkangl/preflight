@@ -11,9 +11,13 @@ import { CopyProvider } from "../src/CopyProvider";
 import { COPY, COPY_ZH_HANS } from "../src/copy";
 import type { Lang } from "../src/copy";
 
-function renderFooter(lang: Lang): string {
+function renderFooter(lang: Lang, compact = false): string {
   return renderToStaticMarkup(
-    createElement(CopyProvider, { lang }, createElement(Footer, { lang })),
+    createElement(
+      CopyProvider,
+      { lang },
+      createElement(Footer, { lang, compact }),
+    ),
   );
 }
 
@@ -49,19 +53,40 @@ describe("页脚双栏披露", () => {
     for (const href of hrefs) {
       expect(html).toContain(`href="${href}"`);
     }
-    // 两个入口都在新标签打开，且带 noopener（版权行的公司外链另计，见下一条）。
+    // 两个入口都在新标签打开，且带 noopener（版权行的品牌外链另计，见下一条）。
     expect(html.match(/target="_blank"/g)).toHaveLength(hrefs.length + 1);
     expect(html.match(/rel="noopener"/g)).toHaveLength(hrefs.length);
   });
 
-  // 版权行：公司名可点，指向官网；外站链接必须带 noreferrer。
-  it("版权行的公司名链到官网并在新标签打开", () => {
-    const html = renderFooter("en");
+  it.each([
+    ["en", false] as const,
+    ["en", true] as const,
+    ["zh-hans", false] as const,
+    ["zh-hans", true] as const,
+  ])(
+    "%s 版页脚（compact=%s）版权行显示「© 当年年份 OmniKit. All rights reserved.」，仅 OmniKit 为外链，不含 Preflight 与邮箱",
+    (lang, compact) => {
+      const html = renderFooter(lang, compact);
+      const copyright = html.match(
+        /<([a-z0-9]+)\b[^>]*class="[^"]*\bfooter-copyright\b[^"]*"[^>]*>[\s\S]*<\/\1>/i,
+      )?.[0];
+      const brand = copyright?.match(/<a\b[^>]*>OmniKit<\/a>/)?.[0];
 
-    expect(html).toContain("Hangzhou Changye Network Technology Co., Ltd.");
-    expect(html).toContain('href="https://changyetech.com"');
-    expect(html).toContain('rel="noopener noreferrer"');
-  });
+      expect(copyright).toBeDefined();
+      expect(copyright!.replace(/<[^>]+>/g, "")).toContain(
+        `© ${new Date().getFullYear()} OmniKit. All rights reserved.`,
+      );
+      expect(copyright).toContain("</a>. All rights reserved.");
+      expect(copyright).not.toContain("Preflight");
+      expect(copyright).not.toContain("Omnikit");
+      expect(brand).toBeDefined();
+      expect(brand).toContain('href="https://omnikit.run"');
+      expect(brand).toContain('target="_blank"');
+      expect(brand).toContain('rel="noopener noreferrer"');
+      expect(html).not.toContain("contact@omnikit.run");
+      expect(html).not.toContain("mailto:");
+    },
+  );
 
   // 硬性红线（brief 要点 1）：原型页脚的「本页为设计稿」声明、「示例数据 · 非真实检测」标记
   // 是设计稿的元信息，不是产品内容，落地就等于把设计稿声明发到生产站。

@@ -62,7 +62,7 @@ describe.each([["en", COPY] as const, ["zh-hans", COPY_ZH_HANS] as const])(
     // Homebrew 那条已摘（需要独立 tap 仓库，见 docs/deployment.md 第 5 节），首选方式是 installer 脚本。
     it("灰卡提示的安装命令与 README 的首选方式一致", () => {
       expect(copy.actions.installCommand).toBe(
-        "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.sh | sh",
+        "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.sh | sh",
       );
       expect(copy.actions.installCommand).not.toContain("ai-ipcheck");
     });
@@ -76,8 +76,8 @@ describe.each([["en", COPY] as const, ["zh-hans", COPY_ZH_HANS] as const])(
     // Windows 是一等支持（dist 有 x86_64-pc-windows-msvc，探测侧有 cfg(windows) 分支），
     // 落地页必须给得出可执行的 Windows 安装方式，而不是只标一句支持。
     it("Windows 安装命令指向 .ps1 installer，且平台标注含 Windows", () => {
-      expect(copy.actions.installCommandWindows).toContain(
-        "preflight-installer.ps1",
+      expect(copy.actions.installCommandWindows).toBe(
+        'powershell -c "irm https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.ps1 | iex"',
       );
       expect(copy.landing.install.platforms).toContain("Windows");
     });
@@ -155,6 +155,19 @@ describe.each([["en", COPY] as const, ["zh-hans", COPY_ZH_HANS] as const])(
       const digits = copy.coverage.total.match(/\d+/g) ?? [];
       expect(digits).toEqual([String(TOTAL_CHECKS)]);
     });
+
+    // CLI 判级契约（docs/verdict.md §3.2 / cli/src/domain/verdict.rs）：
+    // Verdict::stage() 取值为 insufficient / preliminary / full，不存在 "final"。
+    it("CLI 手册 --json 示例的 verdict.stage 必须为 full，不得写错为 final", () => {
+      const jsonSection = copy.guide.sections.find((s) =>
+        s.heading.includes("--json"),
+      );
+      expect(jsonSection).toBeDefined();
+
+      const example = jsonSection!.code.join("\n");
+      expect(example).toMatch(/"stage"\s*:\s*"full"/);
+      expect(example).not.toMatch(/"stage"\s*:\s*"final"/);
+    });
   },
 );
 
@@ -186,6 +199,13 @@ describe("受 ADR 约束的措辞 · 英文（源语言）", () => {
   // 这句话说了什么，必须匹配到「不影响判定结论」这层意思本身（评审 M3）。
   it("O5 的 resolverNote 必须写明它不参与判定", () => {
     expect(COPY.checks.O5.resolverNote).toContain("doesn't affect the verdict");
+  });
+
+  // O4 的 hostingNote 在 cards.tsx 里同时用于 Hosting 与 proxy/vpn/tor/scraper 检出，
+  // 文案不能只覆盖机房/托管 IP，必须同时涵盖代理/VPN 检出。
+  it("O4 的 hostingNote 同时覆盖机房 IP 与代理/VPN 检出", () => {
+    expect(COPY.checks.O4.hostingNote).toMatch(/datacenter|hosting/i);
+    expect(COPY.checks.O4.hostingNote).toMatch(/proxy|vpn/i);
   });
 });
 
@@ -235,5 +255,12 @@ describe("受 ADR 约束的措辞 · 简体中文", () => {
   // 契约 §2.1／§2.5 硬约束 1：resolver 归属只展示不判定，中文版同样要匹配到这层意思本身。
   it("O5 的 resolverNote 必须写明它不参与判定", () => {
     expect(COPY_ZH_HANS.checks.O5.resolverNote).toContain("不参与判定");
+  });
+
+  // O4 的 hostingNote 在 cards.tsx 里同时用于 Hosting 与 proxy/vpn/tor/scraper 检出，
+  // 文案不能只覆盖机房 IP，必须同时涵盖代理/VPN 检出。
+  it("O4 的 hostingNote 同时覆盖机房 IP 与代理/VPN 检出", () => {
+    expect(COPY_ZH_HANS.checks.O4.hostingNote).toMatch(/机房|云主机/);
+    expect(COPY_ZH_HANS.checks.O4.hostingNote).toMatch(/代理|VPN/i);
   });
 });

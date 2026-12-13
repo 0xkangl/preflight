@@ -1,112 +1,246 @@
+/* ==========================================================================
+   Preflight Design System — Foundations & 12-Step Perceptual OKLCH Tokens
+   Architecture: Vercel Geist + Radix Colors 12-Step Scale (Hue 255 Slate-Zinc)
+   ========================================================================== */
+
+@layer base, tokens, components, utilities;
+
 @font-face {
   font-family: "JetBrains Mono";
   src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 800;
   font-display: swap;
 }
+
 @font-face {
   font-family: "Inter";
   src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
-:root {
-  color-scheme: light;
 
-  /* ---- 原型 token（值逐字取自 refs/ipcheck-web-redesign.html 的 :root 块） ---- */
-  --bg: #f2f5fa;
-  --surface: #ffffff;
-  --sunken: oklch(96.5% 0.006 250);
-  --fg: #121f37;
-  --muted: #52637a;
-  --border: #d8e0eb;
-  --hairline: oklch(93.5% 0.006 240);
+@layer tokens {
+  :root {
+    color-scheme: light dark;
 
-  --accent: #2452d8;
+    /* ---- Typography Scale & Font Stacks (2 families max) ---- */
+    --font-sans:
+      "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --font-mono:
+      "JetBrains Mono", ui-monospace, "SF Mono", "IBM Plex Mono", Menlo,
+      Consolas, monospace;
 
-  --ok: #087353;
-  --ok-bg: oklch(95.5% 0.035 155);
-  --ok-line: oklch(80% 0.08 155);
-  --warn: #995000;
-  --warn-bg: oklch(96% 0.045 82);
-  --warn-line: oklch(80% 0.09 78);
-  --danger: #ba283d;
-  --danger-bg: oklch(96% 0.03 27);
-  --danger-line: oklch(80% 0.09 27);
-  --data: oklch(44% 0.02 240);
+    --text-display: clamp(1.625rem, 2.5vw, 2.0625rem);
+    --text-h1: clamp(1.25rem, 1.9vw, 1.5rem);
+    --text-h2: 1.0625rem;
+    --text-body: 0.9375rem;
+    --text-sm: 0.8125rem;
+    --text-xs: 0.75rem;
 
-  --font-ui:
-    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --font-mono:
-    "JetBrains Mono", ui-monospace, "SF Mono", "IBM Plex Mono", Menlo, Consolas,
-    monospace;
+    /* ---- Geometry, Layout & Motion Tokens ---- */
+    --r-xs: 4px;
+    --r-sm: 6px;
+    --r-md: 8px;
+    --r-lg: 12px;
+    --r-pill: 9999px;
 
-  --r: 8px;
-  --nav-h: 64px;
+    --container-w: 70rem;
+    --nav-h: 3.5rem;
 
-  /* ---- 旧变量名兼容别名 ----
-     App.css / 各组件仍引用这些旧名；把它们改名指向新 token 属于布局重排范畴，
-     交给 W2–W4 随卡片/导航改版一并做。这里只保证「替换后不悬空」（本任务验证条款）。 */
-  --text: var(--muted);
-  --text-h: var(--fg);
-  --chip-bg: var(--sunken);
-  --muted-bg: var(--sunken);
-  --accent-bg: oklch(50% 0.145 250 / 0.1);
-  --accent-border: oklch(50% 0.145 250 / 0.5);
-  --sans: var(--font-ui);
-  --mono: var(--font-mono);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 150ms;
+    --dur-med: 220ms;
 
-  font: 16px/150% var(--sans);
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    /* ---- Light Mode: 12-Step OKLCH Slate-Zinc Neutral Scale ---- */
+    --gray-1: oklch(98.6% 0.003 255);
+    --gray-2: oklch(96.8% 0.005 255);
+    --gray-3: oklch(94.4% 0.007 255);
+    --gray-4: oklch(91.8% 0.009 255);
+    --gray-5: oklch(89.2% 0.011 255);
+    --gray-6: oklch(90.2% 0.008 255);
+    --gray-7: oklch(84.8% 0.011 255);
+    --gray-8: oklch(73.5% 0.015 255);
+    --gray-9: oklch(57.5% 0.018 255);
+    --gray-10: oklch(51.5% 0.019 255);
+    --gray-11: oklch(44.5% 0.019 255);
+    --gray-12: oklch(17.5% 0.02 255);
+
+    --surface: oklch(100% 0 0);
+
+    /* ---- Light Mode: Brand Cobalt (Independent of Risk Status Colors) ---- */
+    --accent: oklch(48.5% 0.21 262);
+    --accent-solid: oklch(48.5% 0.21 262);
+    --accent-solid-hover: oklch(43.5% 0.205 262);
+    --accent-fg: oklch(99.2% 0.003 262);
+    --accent-bg: oklch(96% 0.02 262);
+    --accent-border: oklch(81.5% 0.08 262);
+
+    /* ---- Light Mode: Semantic Risk Scales (WCAG AA >= 4.5:1) ---- */
+    --ok: oklch(44.5% 0.13 158);
+    --ok-bg: oklch(96.2% 0.026 158);
+    --ok-line: oklch(82% 0.068 158);
+
+    --warn: oklch(46% 0.13 68);
+    --warn-bg: oklch(96.4% 0.032 75);
+    --warn-line: oklch(82% 0.082 74);
+
+    --danger: oklch(47% 0.185 24);
+    --danger-bg: oklch(96.2% 0.024 24);
+    --danger-line: oklch(82.5% 0.075 24);
+
+    /* ---- Semantic Surface, Border & Text Aliases ---- */
+    --bg: var(--gray-1);
+    --sunken: var(--gray-2);
+    --ui-bg: var(--gray-3);
+    --ui-hover: var(--gray-4);
+    --ui-active: var(--gray-5);
+    --hairline: var(--gray-6);
+    --border: var(--gray-7);
+    --border-strong: var(--gray-8);
+    --muted: var(--gray-11);
+    --fg: var(--gray-12);
+    --data: oklch(34% 0.02 255);
+
+    --elevated-shadow: 0 8px 24px -8px oklch(18% 0.02 255 / 0.14);
+
+    accent-color: var(--accent);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  /* Pure-CSS system dark fallback when JS has not pinned light mode */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+
+      --gray-1: oklch(14.2% 0.008 255);
+      --gray-2: oklch(16.5% 0.009 255);
+      --gray-3: oklch(21.4% 0.012 255);
+      --gray-4: oklch(24.6% 0.014 255);
+      --gray-5: oklch(28% 0.016 255);
+      --gray-6: oklch(25% 0.013 255);
+      --gray-7: oklch(29.8% 0.015 255);
+      --gray-8: oklch(42.5% 0.018 255);
+      --gray-9: oklch(52% 0.018 255);
+      --gray-10: oklch(58% 0.018 255);
+      --gray-11: oklch(72.5% 0.015 255);
+      --gray-12: oklch(96.2% 0.005 255);
+
+      --surface: oklch(18.5% 0.011 255);
+
+      --accent: oklch(75.5% 0.145 260);
+      --accent-solid: oklch(54.5% 0.2 262);
+      --accent-solid-hover: oklch(59% 0.195 262);
+      --accent-fg: oklch(99.2% 0.003 262);
+      --accent-bg: oklch(23.5% 0.042 262);
+      --accent-border: oklch(39.5% 0.092 262);
+
+      --ok: oklch(79% 0.135 158);
+      --ok-bg: oklch(24.5% 0.042 158);
+      --ok-line: oklch(38.5% 0.075 158);
+
+      --warn: oklch(81.5% 0.135 76);
+      --warn-bg: oklch(25.5% 0.044 74);
+      --warn-line: oklch(40% 0.08 74);
+
+      --danger: oklch(76.5% 0.15 22);
+      --danger-bg: oklch(25% 0.052 24);
+      --danger-line: oklch(39.5% 0.095 24);
+
+      --data: oklch(82% 0.014 255);
+      --elevated-shadow: 0 10px 28px -8px oklch(0% 0 0 / 0.55);
+    }
+  }
+
+  /* Explicit dark override (also applies when OS is light) */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --gray-1: oklch(14.2% 0.008 255);
+    --gray-2: oklch(16.5% 0.009 255);
+    --gray-3: oklch(21.4% 0.012 255);
+    --gray-4: oklch(24.6% 0.014 255);
+    --gray-5: oklch(28% 0.016 255);
+    --gray-6: oklch(25% 0.013 255);
+    --gray-7: oklch(29.8% 0.015 255);
+    --gray-8: oklch(42.5% 0.018 255);
+    --gray-9: oklch(52% 0.018 255);
+    --gray-10: oklch(58% 0.018 255);
+    --gray-11: oklch(72.5% 0.015 255);
+    --gray-12: oklch(96.2% 0.005 255);
+
+    --surface: oklch(18.5% 0.011 255);
+
+    --accent: oklch(75.5% 0.145 260);
+    --accent-solid: oklch(54.5% 0.2 262);
+    --accent-solid-hover: oklch(59% 0.195 262);
+    --accent-fg: oklch(99.2% 0.003 262);
+    --accent-bg: oklch(23.5% 0.042 262);
+    --accent-border: oklch(39.5% 0.092 262);
+
+    --ok: oklch(79% 0.135 158);
+    --ok-bg: oklch(24.5% 0.042 158);
+    --ok-line: oklch(38.5% 0.075 158);
+
+    --warn: oklch(81.5% 0.135 76);
+    --warn-bg: oklch(25.5% 0.044 74);
+    --warn-line: oklch(40% 0.08 74);
+
+    --danger: oklch(76.5% 0.15 22);
+    --danger-bg: oklch(25% 0.052 24);
+    --danger-line: oklch(39.5% 0.095 24);
+
+    --data: oklch(82% 0.014 255);
+    --elevated-shadow: 0 10px 28px -8px oklch(0% 0 0 / 0.55);
+  }
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
+@layer base {
+  html {
+    font: 16px/1.55 var(--font-sans);
+    color: var(--muted);
+    background-color: var(--bg);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-  --bg: #0c121d;
-  --surface: #141e2d;
-  --sunken: oklch(19% 0.013 250);
-  --fg: #eff5ff;
-  --muted: #a6b6ce;
-  --border: #2b3a50;
-  --hairline: oklch(27% 0.014 245);
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--muted);
+  }
 
-  --accent: #89afff;
+  p {
+    margin: 0;
+  }
 
-  --ok: #64daba;
-  --ok-bg: oklch(30% 0.055 155);
-  --ok-line: oklch(45% 0.08 155);
-  --warn: #ffbf66;
-  --warn-bg: oklch(31% 0.05 78);
-  --warn-line: oklch(47% 0.08 78);
-  --danger: #ff8b96;
-  --danger-bg: oklch(30% 0.06 27);
-  --danger-line: oklch(46% 0.1 27);
-  --data: oklch(72% 0.02 245);
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
 
-  --accent-bg: oklch(72% 0.13 248 / 0.15);
-  --accent-border: oklch(72% 0.13 248 / 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-}
+  code {
+    color: var(--fg);
+  }
 
-body {
-  margin: 0;
-}
+  button,
+  input,
+  select {
+    font: inherit;
+  }
 
-p {
-  margin: 0;
-}
+  button {
+    cursor: pointer;
+  }
 
-code {
-  font-family: var(--mono);
-  color: var(--text-h);
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent) 22%, transparent);
+    color: var(--fg);
+  }
 }

@@ -14,13 +14,13 @@ Preflight CLI 在终端里对当前网络环境做一次体检：出口 IP 归�
 **Linux / macOS：**
 
 ```bash
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.sh | sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.sh | sh
 ```
 
 **Windows（PowerShell）：**
 
 ```powershell
-powershell -c "irm https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.ps1 | iex"
+powershell -c "irm https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.ps1 | iex"
 ```
 
 **从源码构建**（需要 Rust 工具链）：

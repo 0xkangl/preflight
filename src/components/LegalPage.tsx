@@ -1,9 +1,10 @@
 // /privacy/ 与 /terms/ 及其中文版的独立页面（spec docs/specs/2026-08-14-legal-pages.md）。
-// 两个页面结构完全一致，只是文案不同，因此共用一个组件、按 doc 取对应文案。
 
 import { type Lang } from "../copy";
 import { Nav } from "./Nav";
 import { useCopy } from "../i18n";
+
+const CONTACT_EMAIL = "contact@omnikit.run";
 
 export type LegalDoc = "privacy" | "terms";
 
@@ -26,7 +27,16 @@ export function LegalPage({ lang, doc }: { lang: Lang; doc: LegalDoc }) {
           </section>
         ))}
 
-        <p className="legal-updated">{COPY.legal.updated}</p>
+        {"contactHeading" in page && (
+          <section className="legal-section">
+            <h2>{page.contactHeading}</h2>
+            <p>
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            </p>
+          </section>
+        )}
+
+        <p className="legal-updated">{page.updated}</p>
       </main>
     </>
   );

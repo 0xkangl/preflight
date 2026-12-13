@@ -11,11 +11,9 @@
 
 网页将综合结论、具体异常、检测覆盖度和出口信息放在一起。点击检测项查看详情，异常项默认展开。公共 DNS 清单支持按地址、服务商、地区和类型筛选，CLI 手册支持目录跳转和复制命令。
 
-CLI 默认按终端宽度紧凑排列。以下为无色模式的示例输出，使用测试数据与文档专用 IP，展示多项异常时的换行和说明。
+运行 `preflight` 可查看综合结论、6 项在线检测和 4 项本机检测。下图展示了中等风险的示例报告。
 
-![综合结论与在线检测](public/screenshot_cli_check1.png)
-
-![本机检测和命令提示](public/screenshot_cli_check2.png)
+![Preflight 中等风险报告，包含在线检测 O1–O6 和本机检测 C1–C4](public/screenshot_cli_check.png)
 
 使用 `preflight --verbose` 查看各项解释，脚本请使用 `preflight --json`。
 
@@ -24,22 +22,22 @@ CLI 默认按终端宽度紧凑排列。以下为无色模式的示例输出，�
 **macOS / Linux**
 
 ```bash
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.sh | sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.sh | sh
 ```
 
 **Windows（PowerShell）**
 
 ```powershell
-powershell -c "irm https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.ps1 | iex"
+powershell -c "irm https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.ps1 | iex"
 ```
 
 **从源码**——有 Rust 工具链（1.90+）的话：
 
 ```bash
-cargo install --git https://github.com/changyetech/preflight
+cargo install --git https://github.com/0xkangl/preflight
 ```
 
-**不发布到 crates.io。** 也可以直接从 [Releases](https://github.com/changyetech/preflight/releases) 下对应平台的压缩包，解开把 `preflight` 丢进 `PATH`。预编译二进制覆盖 macOS（Apple Silicon + Intel）、Linux（x86_64 + arm64）与 Windows（x86_64）。
+**不发布到 crates.io。** 也可以直接从 [Releases](https://github.com/0xkangl/preflight/releases) 下对应平台的压缩包，解开把 `preflight` 丢进 `PATH`。预编译二进制覆盖 macOS（Apple Silicon + Intel）、Linux（x86_64 + arm64）与 Windows（x86_64）。
 
 **升级用 `preflight update`**——有新版才下载，复用官方 installer；把上面的安装命令再跑一遍效果相同（源码安装的没有 install receipt，`update` 会拒绝，请重新构建替换）。**没有 Homebrew 通道**——那需要一个独立的 tap 仓库（Homebrew 的命名硬规则，formula 不能住在主仓库里），目前不值这个维护面。
 

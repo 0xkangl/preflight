@@ -30,6 +30,7 @@
     "tests/usePanel.test.ts",
     "tests/landing.test.ts",
     "tests/footer.test.ts",
+    "tests/legal.test.ts",
     "tests/theme.test.ts",
     "tests/langSwitch.test.ts",
     "tests/nav.test.ts",
