@@ -36,7 +36,9 @@ export class QuotaCounter extends DurableObject<Env> {
   }
 
   /** 消耗一次配额；返回 false 表示当日额度已用尽。跨日自动归零。 */
-  consume(day: string): boolean {
+  consume(): boolean {
+    // 以计数器处理请求的 UTC 日期为准，避免跨日迟到的请求把日期拨回昨天。
+    const day = utcDay(new Date());
     const row = this.ctx.storage.sql
       .exec<{ day: string; used: number }>(
         "SELECT day, used FROM quota WHERE id = 1",

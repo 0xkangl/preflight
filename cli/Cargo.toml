@@ -20,7 +20,8 @@ path = "src/main.rs"
 anyhow = "1.0.104"
 # `string` 特性：`long_version` 需接受运行时构造的 String（版权行年份取当前年）。
 clap = { version = "4.6.6", features = ["derive", "string"] }
-jiff = "0.2.35"
+# 系统时区库缺少 IANA 别名时，使用内置时区库补足。
+jiff = { version = "0.2.35", features = ["tzdb-bundle-always"] }
 rpassword = "7.5.4"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"

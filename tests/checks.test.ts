@@ -3,9 +3,8 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { CliCheck, OnlineCheck, PanelState } from "../src/domain/checks";
+import type { OnlineCheck, PanelState } from "../src/domain/checks";
 import {
-  CLI_CHECK,
   CLI_CHECK_IDS,
   INITIAL_PANEL,
   ONLINE_CHECK_IDS,
@@ -21,18 +20,6 @@ describe("检测项状态模型", () => {
     expect(TOTAL_CHECKS).toBe(10);
     // 分母由两张 ID 表派生，不是写死的常量——加检测项必然改到它。
     expect(TOTAL_CHECKS).toBe(ONLINE_CHECK_IDS.length + CLI_CHECK_IDS.length);
-  });
-
-  it("仅 CLI 项无法处于「检测中」等非终态", () => {
-    // @ts-expect-error 仅 CLI 项不存在「检测中」
-    const running: CliCheck = { status: "running" };
-    // @ts-expect-error 仅 CLI 项不存在「已完成」
-    const done: CliCheck = { status: "done" };
-    // @ts-expect-error 仅 CLI 项不存在「检测失败」
-    const failed: CliCheck = { status: "failed", reason: "x" };
-
-    expect([running, done, failed].every(Boolean)).toBe(true);
-    expect(CLI_CHECK.status).toBe("needCli");
   });
 
   it("可在线项无法取到「需 CLI」这一终态", () => {

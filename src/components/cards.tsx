@@ -8,6 +8,7 @@
 // 字段列表在前、着色结论居中、不参与判定的补充说明收在最后。
 
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { CheckCard, Kv, KvRow, Note, Result, type CardTone } from "./Card";
 import { useCopy } from "../i18n";
@@ -37,6 +38,9 @@ export function O1Card({
   return (
     <CheckCard
       id="O1"
+      preview={
+        state.status === "done" ? (state.data.ip ?? undefined) : undefined
+      }
       title={copy.title}
       status={state.status}
       meaning={copy.meaning}
@@ -101,6 +105,14 @@ export function O2Card({
   return (
     <CheckCard
       id="O2"
+      preview={
+        data
+          ? [
+              data.browserTimezone,
+              data.exitTimezone ?? COPY.actions.unavailable,
+            ].join(" / ")
+          : undefined
+      }
       title={copy.title}
       status={state.status}
       tone={tone}
@@ -154,6 +166,12 @@ export function O3Card({
   return (
     <CheckCard
       id="O3"
+      preview={data?.leak ? data.ipv6 : data ? copy.disabled : undefined}
+      disclosure={
+        <>
+          <Note>{copy.thirdPartyNote}</Note>
+        </>
+      }
       title={copy.title}
       status={state.status}
       tone={tone}
@@ -177,8 +195,6 @@ export function O3Card({
           <Result tone={tone}>{data.leak ? copy.leak : copy.disabled}</Result>
         </>
       ) : null}
-      {/* 无控件的自动检测项，披露只能就地放在说明位（终审修复波：ipify 无就地披露）。 */}
-      <Note>{copy.thirdPartyNote}</Note>
     </CheckCard>
   );
 }
@@ -239,9 +255,11 @@ function RiskDetail({ data }: { data: Extract<RiskData, { status: "ok" }> }) {
 export function O4Card({
   state,
   onRun,
+  consentHost,
   onFail,
 }: {
   state: OnlineCheck<RiskData>;
+  consentHost?: HTMLDivElement | null;
   onRun: (token: string) => void;
   onFail: (reason: string) => void;
 }) {
@@ -296,9 +314,30 @@ export function O4Card({
     }
   }
 
+  const consent = (
+    <>
+      {state.status === "idle" ? (
+        <>
+          {/* ADR-0008：第三方调用写在触发它的控件上，点击即知情同意。 */}
+          <button
+            type="button"
+            className="consent"
+            disabled={verifying}
+            onClick={() => void trigger()}
+          >
+            {copy.consentButton}
+          </button>
+          <Note>{copy.consentNote}</Note>
+        </>
+      ) : null}
+      <div ref={turnstileRef} className="turnstile" />
+    </>
+  );
   return (
     <CheckCard
+      disclosure={consentHost ? createPortal(consent, consentHost) : consent}
       id="O4"
+      preview={ok ? String(ok.riskScore) + " / 100" : undefined}
       title={copy.title}
       status={status}
       tone={tone}
@@ -316,25 +355,9 @@ export function O4Card({
       ) : null}
       {ok ? <RiskDetail data={ok} /> : null}
 
-      {state.status === "idle" ? (
-        <>
-          {/* ADR-0008：第三方调用写在触发它的控件上，点击即知情同意。 */}
-          <button
-            type="button"
-            className="consent"
-            disabled={verifying}
-            onClick={() => void trigger()}
-          >
-            {copy.consentButton}
-          </button>
-          <Note>{copy.consentNote}</Note>
-        </>
-      ) : null}
       {/* 失败态的触发控件是 CheckCard 的重试按钮（文案已换成 consentButton），
           这里补上第二个第三方 StopForumSpam 的披露，与首次触发时看到的一致。 */}
       {state.status === "failed" ? <Note>{copy.consentNote}</Note> : null}
-
-      <div ref={turnstileRef} className="turnstile" />
     </CheckCard>
   );
 }
@@ -361,6 +384,19 @@ export function O5Card({
   return (
     <CheckCard
       id="O5"
+      preview={
+        comparison?.comparable
+          ? comparison.ecsCountry + " / " + comparison.exitCountry
+          : data
+            ? COPY.actions.unavailable
+            : undefined
+      }
+      disclosure={
+        <>
+          <Note>{copy.thirdPartyNote}</Note>
+          <Note>{copy.scopeNote}</Note>
+        </>
+      }
       title={copy.title}
       status={state.status}
       tone={tone}
@@ -410,10 +446,6 @@ export function O5Card({
         </Result>
       ) : null}
       {data ? <Note>{copy.resolverNote}</Note> : null}
-      {/* 无控件的自动检测项，第三方披露就地放在说明位（与 O3 同一套处理）。
-          thirdPartyNote／scopeNote 恒渲染，不随状态隐藏——O5 的降级代理说明必须始终在位。 */}
-      <Note>{copy.thirdPartyNote}</Note>
-      <Note>{copy.scopeNote}</Note>
     </CheckCard>
   );
 }
@@ -435,6 +467,18 @@ export function O6Card({
   return (
     <CheckCard
       id="O6"
+      preview={
+        data?.comparable
+          ? data.reflexiveIp
+          : data
+            ? COPY.actions.unavailable
+            : undefined
+      }
+      disclosure={
+        <>
+          <Note>{copy.thirdPartyNote}</Note>
+        </>
+      }
       title={copy.title}
       status={state.status}
       tone={tone}
@@ -475,7 +519,6 @@ export function O6Card({
           </Result>
         </>
       ) : null}
-      <Note>{copy.thirdPartyNote}</Note>
     </CheckCard>
   );
 }

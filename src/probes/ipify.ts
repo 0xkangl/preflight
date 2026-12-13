@@ -12,10 +12,11 @@ const V6_ENDPOINT = "https://api6.ipify.org?format=json";
 /** 探测超时。没有它，无 IPv6 的用户要等浏览器把连接耗到底才看到结果。 */
 const TIMEOUT_MS = 5000;
 
-async function probe(endpoint: string): Promise<Probe> {
+async function probe(endpoint: string, signal?: AbortSignal): Promise<Probe> {
   try {
+    const timeout = AbortSignal.timeout(TIMEOUT_MS);
     const response = await fetch(endpoint, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     if (!response.ok) return { reachable: false };
 
@@ -30,7 +31,12 @@ async function probe(endpoint: string): Promise<Probe> {
   }
 }
 
-export async function probeIpify(): Promise<{ v4: Probe; v6: Probe }> {
-  const [v4, v6] = await Promise.all([probe(V4_ENDPOINT), probe(V6_ENDPOINT)]);
+export async function probeIpify(
+  signal?: AbortSignal,
+): Promise<{ v4: Probe; v6: Probe }> {
+  const [v4, v6] = await Promise.all([
+    probe(V4_ENDPOINT, signal),
+    probe(V6_ENDPOINT, signal),
+  ]);
   return { v4, v6 };
 }

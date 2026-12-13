@@ -7,7 +7,7 @@
 //! 系统时区必须**绕开 `$TZ`** 读取，否则两条就成了同一条。
 
 use jiff::Timestamp;
-use jiff::tz::TimeZone;
+use jiff::tz::{TimeZone, TimeZoneDatabase};
 
 /// 比对结果。`None` = 无从比对（任一侧缺时区名），**不算不一致**（契约 2.3）。
 pub type Match = Option<bool>;
@@ -29,8 +29,14 @@ pub fn compare(local: Option<&str>, exit: Option<&str>) -> Match {
     }
 
     let now = Timestamp::now();
-    let local_zone = TimeZone::get(local).ok()?;
-    let exit_zone = TimeZone::get(exit).ok()?;
+    let (local_zone, exit_zone) = TimeZone::get(local)
+        .ok()
+        .zip(TimeZone::get(exit).ok())
+        .or_else(|| {
+            // 系统库可能缺少旧别名。回退时两侧使用同一版时区规则。
+            let bundled = TimeZoneDatabase::bundled();
+            bundled.get(local).ok().zip(bundled.get(exit).ok())
+        })?;
     Some(local_zone.to_offset(now) == exit_zone.to_offset(now))
 }
 

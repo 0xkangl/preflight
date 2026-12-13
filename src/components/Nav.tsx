@@ -23,20 +23,21 @@ export function Nav({
         {/* 品牌链回当前语种首页；停在首页时点它就是重新加载，符合 logo 的通行预期。 */}
         {/* 内联 SVG 而非 <img src="/favicon.svg">：颜色要跟站点 data-theme 主题走，
             <img> 里的 favicon 只认系统 prefers-color-scheme。几何为 logo 简化层，
-            规格见 docs/specs/2026-08-14-logo-redesign.md。 */}
+            规格见 docs/specs/2026-12-13-design.md。 */}
         <a className="brand" href={home}>
-          <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
-            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path
-                stroke="var(--accent)"
-                opacity=".4"
-                strokeWidth="4.5"
-                d="M7 47a27 27 0 0 1 50 0"
-              />
-              <path stroke="var(--accent)" strokeWidth="9" d="M15 38l10 10" />
-              <path stroke="var(--accent)" strokeWidth="9" d="M25 48L52 15" />
-              <path stroke="var(--ok)" strokeWidth="9" d="M47 21.2L52 15" />
-            </g>
+          <svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 40 40"
+            width="32"
+            height="32"
+            fill="var(--accent)"
+          >
+            <path
+              fillRule="evenodd"
+              d="M2 7h26c9 0 12 8 7 15-3 4-7 6-13 6h-5l-4 8H4l12-23h-8zM19 22l4-8h6c2 0 2 2 1 4-1 2-3 4-6 4z"
+            />
+            <path d="M2 16h9l-3 6z" />
           </svg>
           {/* 品牌名单独包一层：≤352px 时顶栏放不下它，收成只剩 logo 的形态。
               用视觉隐藏而非 display:none——否则这个链接只剩 aria-hidden 的 svg，

@@ -13,23 +13,27 @@ type CardStatus = keyof Copy["cardStatus"];
 
 export function CopyButton({ text }: { text: string }) {
   const COPY = useCopy();
-  const [copied, setCopied] = useState(false);
+  const [message, setMessage] = useState("");
 
   return (
     <button
       type="button"
       className="copy"
       onClick={() => {
-        // 非安全上下文（http）或旧浏览器没有 navigator.clipboard——降级为「什么都不做」，
-        // 不抛错、不留下点了没反应却报错的按钮（brief 要点 2）。
-        if (!navigator.clipboard) return;
-        void navigator.clipboard.writeText(text).then(() => {
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
-        });
+        if (!navigator.clipboard) {
+          setMessage(COPY.actions.copyFailed);
+          return;
+        }
+        void navigator.clipboard
+          .writeText(text)
+          .then(
+            () => setMessage(COPY.actions.copied),
+            () => setMessage(COPY.actions.copyFailed),
+          )
+          .finally(() => setTimeout(() => setMessage(""), 1500));
       }}
     >
-      {copied ? COPY.actions.copied : COPY.actions.copy}
+      {message || COPY.actions.copy}
     </button>
   );
 }
@@ -86,6 +90,8 @@ export function CheckCard({
   meaning,
   onRetry,
   retryLabel,
+  preview,
+  disclosure,
   children,
 }: {
   id: string;
@@ -100,6 +106,8 @@ export function CheckCard({
    * 重试就是那个触发控件，光写「重试」等于把披露藏了起来。
    */
   retryLabel?: string;
+  preview?: string;
+  disclosure?: ReactNode;
   children?: ReactNode;
 }) {
   const COPY = useCopy();
@@ -109,25 +117,44 @@ export function CheckCard({
     // aria-busy 而非 role=status：多张卡片近乎同时变化，逐张播报会刷屏；
     // busy 只告诉辅助技术「这块还在变」，播报交给结论区的 live 区（W2）。
     <article className={`card tone-${tone}`} aria-busy={status === "running"}>
-      <header className="card-head">
-        <span className="card-id">{id}</span>
-        <h3>{title}</h3>
-        <span className={`pill pill-${status}`}>{COPY.cardStatus[status]}</span>
-      </header>
+      {disclosure}
+      <details
+        className="check-detail"
+        open={tone === "warn" || tone === "danger" || status === "failed"}
+      >
+        <summary className="card-head">
+          <span className="card-id">{id}</span>
+          <h3>{title}</h3>
+          <span className="reading">{preview}</span>
+          <span className={`pill pill-${status}`}>
+            {tone === "ok"
+              ? "✓ "
+              : tone === "warn" || tone === "danger"
+                ? "! "
+                : ""}
+            {tone === "warn" || tone === "danger"
+              ? COPY.actions.attention
+              : COPY.cardStatus[status]}
+          </span>
+        </summary>
+        <div className="check-content">
+          {children ? <div className="card-body">{children}</div> : null}
 
-      {children ? <div className="card-body">{children}</div> : null}
+          {/* 默认折叠：结论与字段优先，解释文案点开即读。文案始终在 DOM 内，爬虫与读屏都拿得到。 */}
+          <details className="meaning">
+            <summary className="meaning-label">
+              {COPY.actions.meaningLabel}
+            </summary>
+            {meaning}
+          </details>
 
-      {/* 默认折叠：结论与字段优先，解释文案点开即读。文案始终在 DOM 内，爬虫与读屏都拿得到。 */}
-      <details className="meaning">
-        <summary className="meaning-label">{COPY.actions.meaningLabel}</summary>
-        {meaning}
+          {onRetry ? (
+            <button type="button" className="retry" onClick={onRetry}>
+              {label}
+            </button>
+          ) : null}
+        </div>
       </details>
-
-      {onRetry ? (
-        <button type="button" className="retry" onClick={onRetry}>
-          {label}
-        </button>
-      ) : null}
     </article>
   );
 }

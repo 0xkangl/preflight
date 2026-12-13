@@ -13,7 +13,7 @@ import type { CoverageCell } from "../coverageMeter";
 import type { OnlineCheck } from "../domain/checks";
 import type { Coverage } from "../domain/coverage";
 import type { GeoData } from "../domain/types";
-import type { Verdict as VerdictValue } from "../domain/verdict";
+import type { Verdict as VerdictValue, VerdictInput } from "../domain/verdict";
 import { useCopy } from "../i18n";
 
 /** 分档取文案。初步结论没有「高」这一档、数据不足没有任何档——类型层面也没有，无需兜底。 */
@@ -37,17 +37,6 @@ function summaryOf(copy: Copy, verdict: VerdictValue): string {
 function location(copy: Copy, geo: GeoData): string {
   const parts = [geo.city, geo.country].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : copy.checks.O1.unknown;
-}
-
-/**
- * 运营商 / ASN 字段格式化，规则与 O1Card（src/components/cards.tsx）同名字段一致。
- * 就地重复而不从 cards.tsx 导出——cards.tsx 是 O1-O6 卡片流的地盘（W3 任务范围），
- * 控制台的 geo-grid 与卡片是两处独立呈现，不建立跨任务的耦合。
- */
-function asnOf(geo: GeoData, unknown: string): string {
-  return geo.asOrganization
-    ? `${geo.asOrganization}${geo.asn ? ` (AS${geo.asn})` : ""}`
-    : unknown;
 }
 
 /**
@@ -136,11 +125,15 @@ function CoverageSection({
 }
 
 export function VerdictPanel({
+  consentRef,
+  input,
   geo,
   verdict,
   coverage,
   cells,
 }: {
+  input?: VerdictInput;
+  consentRef?: (node: HTMLDivElement | null) => void;
   geo: OnlineCheck<GeoData>;
   verdict: VerdictValue;
   coverage: Coverage;
@@ -151,6 +144,15 @@ export function VerdictPanel({
   // 数据不足时没有 level 可取——配色与文案都走中性档，绝不落到低风险绿。
   const level = verdict.stage === "insufficient" ? "none" : verdict.level;
   // 「进行中」直接问格子数组，不必再单独扫一遍 panel——meter 已经把 running 拆出来了。
+  const signals = input?.signals;
+  const reasons = [
+    signals?.timezoneMismatch && COPY.checks.O2.mismatch,
+    signals?.ipv6Leak && COPY.checks.O3.leak,
+    input?.risk?.abuseListed &&
+      [COPY.checks.O4.fields.abuse, COPY.checks.O4.abuse.listed].join(" · "),
+    signals?.dnsEgressLeak && COPY.checks.O5.leak,
+    signals?.udpEgressMismatch && COPY.checks.O6.mismatch,
+  ].filter(Boolean);
   const checking = cells.includes("running");
 
   return (
@@ -164,42 +166,7 @@ export function VerdictPanel({
           {checking ? COPY.verdict.live.checking : COPY.verdict.live.ready}
         </span>
       </div>
-
       <div className="console-grid">
-        <div className="console-left">
-          <p className="eyebrow">{COPY.verdict.exitIpLabel}</p>
-          <p className={known ? "ip-value" : "ip-value is-pending"}>
-            {known?.ip ?? COPY.verdict.exitIpUnknown}
-          </p>
-          <p className="ip-loc">
-            {known ? location(COPY, known) : COPY.checks.O1.unknown}
-          </p>
-          <p className="ip-note">{COPY.verdict.exitIpNote}</p>
-
-          <dl className="geo-grid">
-            <div className="g-loc">
-              <dt>{COPY.checks.O1.fields.location}</dt>
-              <dd>{known ? location(COPY, known) : COPY.checks.O1.unknown}</dd>
-            </div>
-            <div className="g-tz">
-              <dt>{COPY.checks.O1.fields.timezone}</dt>
-              <dd>{known?.timezone ?? COPY.checks.O1.unknown}</dd>
-            </div>
-            <div className="g-colo">
-              <dt>{COPY.checks.O1.fields.colo}</dt>
-              <dd>{known?.colo ?? COPY.checks.O1.unknown}</dd>
-            </div>
-            <div className="g-asn">
-              <dt>{COPY.checks.O1.fields.asn}</dt>
-              <dd>
-                {known
-                  ? asnOf(known, COPY.checks.O1.unknown)
-                  : COPY.checks.O1.unknown}
-              </dd>
-            </div>
-          </dl>
-        </div>
-
         <div className="console-right">
           <p className="eyebrow">{COPY.verdict.summaryLabel}</p>
           {/* 结论是个异步状态机，会从「暂无结论」一路走到「完整 · 高风险」——不播报的话
@@ -223,12 +190,30 @@ export function VerdictPanel({
                 </span>
               )}
             </div>
-            <p className="summary">{summaryOf(COPY, verdict)}</p>
+            {(!reasons.length ||
+              (verdict.stage === "full" && verdict.level === "high")) && (
+              <p className="summary">{summaryOf(COPY, verdict)}</p>
+            )}
+            {reasons.map((reason) => (
+              <p key={String(reason)} className="summary">
+                {reason}
+              </p>
+            ))}
           </div>
-
+        </div>
+        <div className="console-left">
           <CoverageSection copy={COPY} coverage={coverage} cells={cells} />
+          <p className="eyebrow">{COPY.verdict.exitIpLabel}</p>
+          <p className={known ? "ip-value" : "ip-value is-pending"}>
+            {known?.ip ?? COPY.verdict.exitIpUnknown}
+          </p>
+          <p className="ip-loc">
+            {known ? location(COPY, known) : COPY.checks.O1.unknown}
+          </p>
+          <p className="ip-note">{COPY.verdict.exitIpNote}</p>
         </div>
       </div>
+      <div className="risk-action" ref={consentRef} />
     </section>
   );
 }

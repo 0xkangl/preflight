@@ -55,7 +55,6 @@ pub fn lookup(ip: &str) -> Option<&'static Entry> {
 }
 
 /// 全量条目（清单原序）。
-#[allow(dead_code)] // `dns` 命令（--cli 子计划）将消费
 pub fn all() -> &'static [Entry] {
     entries()
 }
