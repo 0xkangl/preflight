@@ -56,8 +56,11 @@ async function request<T>(
 }
 
 /** `copy` 默认中文，供既有调用方（含测试）不传参也能工作；usePanel 会按当前语言显式传入。 */
-export function fetchGeo(copy: Copy = COPY): Promise<GeoData> {
-  return request<GeoData>("/api/geo", copy);
+export function fetchGeo(
+  copy: Copy = COPY,
+  signal?: AbortSignal,
+): Promise<GeoData> {
+  return request<GeoData>("/api/geo", copy, { signal });
 }
 
 /**
