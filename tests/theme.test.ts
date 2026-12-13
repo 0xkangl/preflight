@@ -2,8 +2,13 @@
 // 只测 src/theme.ts 里不依赖 React 的部分——`useTheme` 钩子接的是 DOM/浏览器 API，
 // 交给结构化验收（brief 验证条款 3）里点名要覆盖的六种场景在这里逐一断言。
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ThemeSwitch } from "../src/components/ThemeSwitch";
+import { CopyProvider } from "../src/CopyProvider";
+import { COPY, COPY_ZH_HANS, type Lang } from "../src/copy";
 import {
   normalizeThemePref,
   readStoredThemePref,
@@ -96,5 +101,47 @@ describe("writeStoredThemePref", () => {
       },
     });
     expect(() => writeStoredThemePref("light")).not.toThrow();
+  });
+});
+
+describe("ThemeSwitch 触发按钮标签", () => {
+  beforeEach(() => {
+    vi.stubGlobal("window", {
+      matchMedia: () => ({ matches: false }),
+    });
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function renderThemeSwitch(lang: Lang): string {
+    return renderToStaticMarkup(
+      createElement(CopyProvider, { lang }, createElement(ThemeSwitch)),
+    );
+  }
+
+  it("英文版按钮的 aria-label 与 title 使用半角冒号加空格，不含全角中文冒号", () => {
+    const html = renderThemeSwitch("en");
+    const trigger = html.match(/<button[^>]*class="theme-switch"[^>]*>/)?.[0];
+    const expected = `${COPY.nav.theme.label}: ${COPY.nav.theme.system}`;
+
+    expect(trigger).toBeDefined();
+    expect(trigger).not.toContain("：");
+    expect(trigger).toContain(`aria-label="${expected}"`);
+    expect(trigger).toContain(`title="${expected}"`);
+  });
+
+  it("简体中文版按钮的 aria-label 与 title 使用全角中文冒号", () => {
+    const html = renderThemeSwitch("zh-hans");
+    const trigger = html.match(/<button[^>]*class="theme-switch"[^>]*>/)?.[0];
+    const expected = `${COPY_ZH_HANS.nav.theme.label}：${COPY_ZH_HANS.nav.theme.system}`;
+
+    expect(trigger).toBeDefined();
+    expect(trigger).toContain(`aria-label="${expected}"`);
+    expect(trigger).toContain(`title="${expected}"`);
   });
 });

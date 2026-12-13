@@ -1,6 +1,6 @@
 // 简体中文文案。结构由 `Copy`（源语言英文，见 en.ts）约束，漏译一个字段即编译错误。
 //
-// 这份是全站最早写成的文案，多条受 ADR 硬性约束（第三方披露、初步结论标注、零留存声明等），
+// 多条受 ADR 硬性约束（第三方披露、初步结论标注、零留存声明等），
 // 改动前先读 tests/copy.test.ts 里对应的断言。
 
 import type { Copy } from "./en";
@@ -8,7 +8,7 @@ import type { Copy } from "./en";
 export const ZH_HANS: Copy = {
   site: {
     title: "Preflight · 网络环境体检",
-    tagline: "使用对 IP 环境敏感的工具之前，先看清自己的网络长什么样",
+    tagline: "使用对 IP 敏感的工具前，先看清当前网络环境",
   },
 
   nav: {
@@ -25,6 +25,7 @@ export const ZH_HANS: Copy = {
     backToTop: "回到顶部",
     theme: {
       label: "主题",
+      separator: "：",
       light: "浅色",
       dark: "深色",
       system: "跟随系统",
@@ -42,18 +43,17 @@ export const ZH_HANS: Copy = {
     fullBadge: "完整 · 已含 IP 风险评分",
     summary: {
       insufficient:
-        "自动检测项尚未完成，或全部未能完成，暂时无法给出结论。请稍候，或重试下方标为「检测失败」的项。",
+        "尚无检测项产出可用信号。请等待检测完成，或重试下方标为「检测失败」的项。",
       preliminaryLow:
-        "自动检测项未发现异常。IP 风险评分尚未纳入，结论仅供参考。",
-      preliminaryMedium: "自动检测项发现可疑信号，建议先处理下方标黄的项。",
-      fullLow: "各项检测均未发现异常。",
-      fullMedium: "存在可疑信号，建议逐项核对下方标黄的项。",
-      fullHigh:
-        "出口 IP 风险很高，此时使用对 IP 敏感的服务有较大概率触发风控。",
+        "已完成检测未发现风险信号。尚未纳入 IP 风险评分，当前为初步结论。",
+      preliminaryMedium: "自动检测发现风险信号，建议先核对下方需关注的项。",
+      fullLow: "已完成的网页检测均未发现风险信号。",
+      fullMedium: "检测到风险信号，建议逐项核对下方需关注的项。",
+      fullHigh: "出口 IP 风险过高，使用对 IP 敏感的服务极易触发风控。",
     },
     exitIpLabel: "出口 IP",
     exitIpUnknown: "未能取得",
-    exitIpNote: "这是你流量离开代理后的公网地址，不是代理背后的本机地址。",
+    exitIpNote: "对外可见的出口公网地址，而非代理背后的本机地址。",
     summaryLabel: "综合结论",
     live: {
       checking: "检测中",
@@ -68,7 +68,7 @@ export const ZH_HANS: Copy = {
     failed: "检测失败",
     pending: "按需未测",
     total: "共 10 项",
-    hint: "结论只覆盖已完成的项。需 CLI 的项本站结构性做不到，装 CLI 才能测。",
+    hint: "结论仅基于已完成项。需 CLI 的项浏览器无法读取，安装 CLI 可补全全部 10 项。",
   },
 
   cardStatus: {
@@ -83,7 +83,7 @@ export const ZH_HANS: Copy = {
     expand: "展开全部",
     collapse: "收起全部",
     search: "搜索 IP、服务商或地区",
-    all: "全部类型",
+    all: "全部用途",
     empty: "没有匹配的服务器",
     contents: "目录",
     copyFailed: "复制失败",
@@ -103,7 +103,7 @@ export const ZH_HANS: Copy = {
     O1: {
       title: "出口 IP 与归属",
       meaning:
-        "这是你连上的所有服务看到的你。归属地与你实际所在地差得越远，越容易被判为异常流量。",
+        "目标服务看到的公网 IP 与归属地。频繁跨区切换，或与时区、DNS、IPv6 等信号不一致时，容易触发风控。",
       fields: {
         location: "归属地",
         asn: "运营商 / ASN",
@@ -116,36 +116,36 @@ export const ZH_HANS: Copy = {
       title: "系统时区一致性",
       match: "系统时区与出口 IP 时区一致。",
       mismatch: "系统时区与出口 IP 时区不一致。",
-      unknown: "边缘未给出出口 IP 的时区，本项无法比对。",
+      unknown: "未获取到出口 IP 时区，无法比对。",
       meaning:
-        "时区对不上是最常见的代理特征之一：IP 显示在美国、系统却是北京时间，风控一眼就能看出来。",
+        "常见的代理特征之一：出口 IP 在美国，系统时钟却在东八区，极易被风控识别。",
       scopeNote:
-        "本项对应图形界面应用（浏览器时区＝系统时区）。命令行工具认 $TZ，见 C4。",
+        "对应图形界面应用（浏览器即系统时区）；命令行工具认 $TZ，见 C4。",
       browserLabel: "系统（浏览器）时区",
       exitLabel: "出口 IP 时区",
     },
     O3: {
       title: "IPv6 泄露",
-      leak: "检测到 IPv6 出口，你的 IPv6 流量正绕过代理直连。",
-      disabled: "未检测到 IPv6 出口，不存在 IPv6 泄露。",
+      leak: "检测到 IPv6 出口，IPv6 流量可能绕过仅接管 IPv4 的代理。",
+      disabled: "未检测到 IPv6 出口，无 IPv6 泄露。",
       meaning:
-        "多数代理只接管 IPv4。一旦本机有 IPv6，部分流量会绕过代理直接出去，暴露另一个地区的地址——你以为在用美国 IP，对方却同时看到了你家宽带的 IPv6。",
+        "不少代理仅接管 IPv4。若本机启用了 IPv6，部分流量会直接出网，在代理 IPv4 之外暴露宽带的 IPv6 地址。",
       ipv6Label: "IPv6 出口地址",
       failed:
-        "IPv6 对照探测未能完成，本项无法判定。这不代表你没有 IPv6——网络恢复后可重试。",
+        "IPv6 对照探测未完成，本项无法判定（不代表你没有 IPv6）。网络恢复后可重试。",
       thirdPartyNote:
-        "本项由你的浏览器直接访问 ipify（api.ipify.org / api6.ipify.org）完成，你的出口地址对 ipify 可见；本站不经手、不存储。",
-      retryLabel: "重试（将再次由浏览器直连 ipify）",
+        "由浏览器直连 ipify（api.ipify.org / api6.ipify.org）完成，ipify 可见你的出口地址，本站不经手也不存储。",
+      retryLabel: "重试（再次直连 ipify）",
     },
     O4: {
       title: "IP 类型与风险",
-      idle: "按需检测项，需要你手动触发。",
+      idle: "按需检测项，需手动触发。",
       consentButton:
         "检测 IP 风险（将把你的出口 IP 发送至 proxycheck.io 查询）",
       consentNote:
-        "点击后会先加载 Cloudflare Turnstile 人机验证（challenges.cloudflare.com），验证时你的出口 IP 会一并提交给 Cloudflare。随后同时会向 StopForumSpam 查询该 IP 是否有滥用收录。本站不存储任何查询结果。",
+        "点击后先加载 Cloudflare Turnstile（challenges.cloudflare.com）完成人机验证，再将出口 IP 发往 proxycheck.io 与 StopForumSpam 查询。本站不存储任何结果。",
       meaning:
-        "机房 IP、公开代理、被大量滥用过的 IP，是触发风控最直接的原因。风险分越高，越容易在登录或调用时被拦。",
+        "机房 IP、公开代理和有滥用记录的地址最容易触发风控；风险分越高，登录或接口调用越容易被拦。",
       fields: {
         networkType: "网络类型",
         riskScore: "风险分",
@@ -167,136 +167,131 @@ export const ZH_HANS: Copy = {
       },
       noDetection: "未检出",
       hostingNote:
-        "机房 IP 属于分项提醒，本身不拉高综合结论，但确实更容易被风控盯上。",
-      anonymousNote: "该 IP 正被用作匿名化地址 —— 判高的阈值对它降到 51。",
+        "机房 IP 与代理检出仅作分项提醒，本身不拉高综合结论，但更容易受到风控关注。",
+      anonymousNote: "该 IP 当前被标记为匿名化地址，综合结论判高阈值降至 51。",
       abuse: {
         listed: "有收录",
         clean: "无收录",
         unknown: "未知（数据源不可用）",
       },
       quotaExhausted:
-        "今日额度已用尽。本项按「检测失败」计入覆盖度，明日 UTC 零点后恢复；其余各项与初步结论不受影响。",
-      turnstileMissing: "人机验证组件未配置，本项暂不可用。",
+        "今日共享额度已用尽（UTC 零点重置），本项按「检测失败」计入覆盖度，其余检测与初步结论不受影响。",
+      turnstileMissing: "人机验证未配置，本项暂不可用。",
     },
     O5: {
       title: "DNS 出口泄露",
       meaning:
-        "如果你的 DNS 查询从跟代理流量不同的国家出网，运营那台 resolver 的人、以及监听这条链路的人，都能看到你在解析哪些域名——即使你的 HTTP/TCP 流量看起来已经走了代理。这是分流泄露最常见的两条漏之一（另一条是 UDP，见 O6）。",
+        "若 DNS 查询与代理流量从不同国家出网，即便 HTTP/TCP 已走代理，解析链路上仍会暴露你访问的域名。与 UDP（O6）同属常见的分流泄露。",
       scopeNote:
-        "本项测的是你的浏览器实际使用的 DNS 路径。如果浏览器开着 Secure DNS（DoH），结果会与命令行工具不同——后者走的是系统 resolver，属于 CLI 的判定范围。两者不一致时，以 CLI 的结果为准。",
+        "测的是浏览器 DNS 路径。若浏览器开启了安全 DNS（DoH），结果可能与命令行使用的系统 resolver 不同；两者不一致时以 CLI 为准。",
       resolverLabel: "resolver 归属",
       resolverNote:
-        "仅供参考，不参与判定：resolver 在哪个国家取决于你选了哪家 DNS 服务商，与流量是否走代理无关。",
+        "仅供参考，不参与判定：resolver 归属取决于所选 DNS 服务商，与流量是否走代理无关。",
       ecsLabel: "DNS 客户端子网归属国",
       exitLabel: "出口 IP 归属国",
-      leak: "你的 DNS 查询似乎从与出口 IP 不同的国家出网，DNS 可能正在绕过代理。",
-      noLeak:
-        "你的 DNS 查询似乎与出口 IP 从同一国家出网，未检测到 DNS 出口泄露。",
-      noEcs: "你的 DNS 服务商不发送 ECS，无法判定 DNS 查询是否走代理。",
-      unmappedCountry:
-        "resolver 返回了客户端子网归属地，但我们暂时认不出这个国家名，无法比对。",
-      unknownExitCountry:
-        "出口 IP 的归属国尚未取得（见上方「出口 IP 与归属」），暂时无法比对。",
-      failed: "DNS 出口探测未能完成，本项无法判定。网络恢复后可重试。",
+      leak: "DNS 查询似乎与出口 IP 从不同国家出网，可能正在绕过代理。",
+      noLeak: "DNS 查询与出口 IP 从同一国家出网，未检测到 DNS 出口泄露。",
+      noEcs:
+        "当前 DNS 服务商未发送 ECS（客户端子网）信息，无法判定 DNS 是否走代理。",
+      unmappedCountry: "返回的客户端子网地区无法识别，暂时无法比对。",
+      unknownExitCountry: "尚未取得出口 IP 归属国（见 O1），暂时无法比对。",
+      failed: "DNS 出口探测未完成，网络恢复后可重试。",
       thirdPartyNote:
-        "本项由你的浏览器直接访问 ip-api.com（每次用一个新生成的随机子域名）完成，你的出口地址对该服务可见；本站不经手、不存储。",
-      retryLabel: "重试（将再次由浏览器直连 ip-api.com）",
+        "由浏览器直连随机生成的 ip-api.com 子域名完成，对方可见你的出口地址，本站不经手也不存储。",
+      retryLabel: "重试（再次直连 ip-api.com）",
     },
     O6: {
       title: "UDP 出口一致性",
       meaning:
-        "多数代理只稳定接管 TCP。如果 UDP 流量从另一条路径溜出去，暴露的地址可能与你其他流量展示的不同——包括那些直接用 UDP 的服务（WebRTC、部分游戏与语音客户端，以及一些 AI 工具）。",
+        "不少代理仅稳定接管 TCP。若 UDP 流量（WebRTC、QUIC/HTTP3、语音或部分客户端）走直连，会暴露与 TCP 代理不同的出口地址。",
       reflexiveLabel: "UDP 反射地址",
       exitLabel: "出口 IP",
-      mismatch:
-        "你的 UDP 流量似乎从与出口 IP 不同的地址出网，UDP 可能正在绕过代理。",
-      noMismatch:
-        "你的 UDP 流量似乎与出口 IP 从同一地址出网，未检测到 UDP 出口不一致。",
+      mismatch: "UDP 流量似乎从与出口 IP 不同的地址出网，可能正在绕过代理。",
+      noMismatch: "UDP 流量与出口 IP 从同一地址出网，未检测到 UDP 出口不一致。",
       familyMismatch:
-        "与出口 IP 同协议族（IPv4/IPv6）的可比对反射地址不足两个，没有可以在同一基准上比较的对象。",
-      unknownExitIp:
-        "出口 IP 尚未取得（见上方「出口 IP 与归属」），暂时无法比对。",
+        "与出口 IP 同协议族（IPv4/IPv6）的反射地址不足两个，无法比对。",
+      unknownExitIp: "尚未取得出口 IP（见 O1），暂时无法比对。",
       stunDisagree:
-        "两个 STUN 服务器给出的地址不一致，没有一个可信的单一值可比——常见于多出口集群或对称 NAT。",
+        "两个 STUN 服务器返回的地址不一致，无法比对（常见于多出口集群或对称 NAT）。",
       webrtcUnavailable:
-        "浏览器禁用了 WebRTC，本项无法判定 UDP 是否走代理；CLI 不受此限制——它直接使用裸 UDP socket，不依赖浏览器的 WebRTC 栈。",
+        "浏览器禁用了 WebRTC，无法在此检测 UDP 出口；CLI 使用裸 UDP socket，不受此限制。",
       stunUnanswered:
-        "两个 STUN 服务器均未在超时前应答，多半是暂时的网络问题，可重试。",
+        "两个 STUN 服务器均超时未应答，多为临时网络波动，可重试。",
       thirdPartyNote:
-        "本项通过浏览器的 WebRTC 与 stun.cloudflare.com、stun.l.google.com 两个 STUN 服务器交换请求以取得你的 UDP 反射地址；本站不经手、不存储。",
-      retryLabel: "重试（将再次探测 stun.cloudflare.com 与 stun.l.google.com）",
+        "通过浏览器 WebRTC 探测 stun.cloudflare.com 与 stun.l.google.com 获取 UDP 反射地址，本站不经手也不存储。",
+      retryLabel: "重试（再次探测 stun.cloudflare.com 与 stun.l.google.com）",
     },
     C1: {
-      title: "本机真实 IP",
+      title: "本机真实 IP 与归属",
       meaning:
-        "经中国大陆直连回显得到的本机公网地址（规则代理对大陆 IP 走直连）。网页只能看到出口 IP，看不到代理背后的这一个——这是能力边界，不是没做。",
+        "经中国大陆直连回显获取本机真实公网 IP 与归属（规则代理默认对大陆直连）。网页只能看到出口 IP，看不到代理背后的本机出口。",
     },
     C2: {
       // 契约 §1 收缩：DNS 泄露判定拆到 O5，本项只剩「本地 DNS 服务器配置」（ADR-0014）。
       title: "本地 DNS 服务器配置",
       meaning:
-        "DNS 查询走的是哪台服务器、配置成什么样，网页结构性读不到。查询是否真的经代理出网是另一项检测，见 O5。",
+        "读取本机系统配置的 DNS 服务器，网页结构性无法获取。DNS 查询实际是否经代理出网由 O5 检测。",
     },
     C3: {
       title: "代理检测（环境变量 / 系统代理 / TUN）",
       meaning:
-        "需要读取本机环境变量与系统代理配置。CLI 能看出「你以为开了代理其实没生效」这种情况。",
+        "检测本机环境变量代理、系统代理与 TUN/VPN 开关状态，及时发现代理未生效或未全局接管的情况。",
     },
     C4: {
       title: "$TZ 时区一致性",
       meaning:
-        "命令行工具认的是环境变量 $TZ，与系统时区可以不同。网页读不到 $TZ——上面的 O2 测的是系统时区，覆盖不了这一项。",
+        "比对命令行工具读取的 $TZ 环境变量与出口 IP 时区。网页无法读取 $TZ，O2 仅覆盖系统时区。",
     },
   },
 
   sections: {
     online: {
-      title: "网页可测到的（6 项）",
-      body: "浏览器与 Cloudflare 边缘就能完成，无需在本机装任何东西。",
+      title: "网页可测（6 项）",
+      body: "由浏览器与 Cloudflare 边缘完成，无需安装任何软件。",
     },
     cli: {
-      title: "需要 CLI 才能测（4 项）",
-      body: "这 4 项必须读取本机环境（本地 DNS、系统代理与 TUN、$TZ），网页结构性拿不到，只能由 CLI 在你本机完成。",
+      title: "仅 CLI 可测（4 项）",
+      body: "需读取本机环境或发起直连探测，浏览器无法完成，需使用 CLI。",
     },
   },
 
   landing: {
     why: {
       title: "为什么需要体检",
-      lede: "按 IP 判断访客的工具与服务对网络环境很敏感，最容易踩雷的集中在四类。",
+      lede: "对 IP 敏感的工具与服务极易因网络细节触发风控，常见隐患集中在四类：",
       items: [
         {
           title: "出口 IP 类型与滥用记录",
-          body: "机房 IP、公开代理、被大量滥用过的 IP，是触发风控最直接的原因。",
+          body: "机房段、公开代理与存在滥用记录的 IP 最容易直接触发风控。",
         },
         {
-          title: "系统与出口 IP 时区不一致",
-          body: "时区对不上是最常见的代理特征之一：IP 显示在美国、系统却是北京时间，风控一眼就能看出来。",
+          title: "时区不一致",
+          body: "出口 IP 在海外而系统时钟在国内，是最容易暴露代理的信号之一。",
         },
         {
           title: "IPv6 泄露",
-          body: "多数代理只接管 IPv4。一旦本机有 IPv6，部分流量会绕过代理直接出去，暴露另一个地区的地址。",
+          body: "代理仅接管 IPv4 时，IPv6 流量会直连出网，暴露本机宽带的真实归属。",
         },
         {
-          title: "本地 DNS 暴露访问记录",
-          body: "即使其他流量已经走了代理，本地运营商仍能看到你解析过的域名。",
+          title: "本地 DNS 配置",
+          body: "本机若配置了国内或运营商 DNS，即使流量走代理也可能暴露域名解析习惯。",
         },
       ],
       checkedOnlineTag: "网页可测",
-      foot: "本站可在线检测前三类；本地 DNS 服务器配置需要读取本机环境，网页结构性拿不到，属于仅 CLI 项。",
+      foot: "本站可在线检测前三类（另含 DNS 与 UDP 出口泄露）；本地 DNS 服务器配置需要读取本机环境，属于仅 CLI 项。",
     },
     install: {
-      title: "安装 CLI 补全全部 10 项",
-      body: "网页版是快速摸底，能测 6 项；CLI 覆盖全部 10 项，包括本机真实 IP、本地 DNS 配置、代理与 TUN 检测、$TZ 时区一致性。",
+      title: "安装 CLI，覆盖全部 10 项检测",
+      body: "网页版适合快速摸底（6 项）；CLI 覆盖全部 10 项——补全本机真实 IP、本地 DNS 配置、代理与 TUN 状态及 $TZ 时区，且直连第三方、不占用网页版共享配额。",
       platforms: "macOS · Linux · Windows",
       guideLink: "查看完整使用手册 →",
       shotAlt:
-        "Preflight 终端报告显示中等风险，包含 6 项在线检测（O1–O6）和 4 项本机检测（C1–C4）。",
+        "Preflight 终端报告截图，展示中等风险结论、6 项在线检测（O1–O6）与 4 项本机检测（C1–C4）。",
       shotCaption:
-        "报告末尾的 C1–C4 是四项本机检测，浏览器无法读取这些本机信息。",
+        "末尾 C1–C4 为四项本机检测，需读取浏览器无法访问的本机信息。",
     },
     compare: {
-      title: "Web 与 CLI 完整功能对照表",
+      title: "Web 与 CLI 功能对照",
       columnId: "编号",
       columnItem: "检测项",
       columnWeb: "网页",
@@ -312,27 +307,27 @@ export const ZH_HANS: Copy = {
     privacy: "本站不存储任何检测结果。",
     autoLabel: "自动发起",
     autoBody:
-      "页面加载后会自动发起三项检测，均由浏览器直接发出：IPv6 检测访问 ipify，DNS 出口检测访问 ip-api.com，UDP 出口检测访问 stun.cloudflare.com 与 stun.l.google.com。",
+      "页面加载时由浏览器直连第三方：ipify（IPv6）、ip-api.com（DNS 出口）以及 stun.cloudflare.com、stun.l.google.com（UDP 出口）。",
     onDemandLabel: "需手动触发",
     onDemandBody:
-      "IP 风险检测需你手动触发，届时会先加载 Cloudflare Turnstile 人机验证，随后出口 IP 会被发送至 proxycheck.io 与 StopForumSpam。",
+      "仅在你手动触发 IP 风险检测时执行：先加载 Cloudflare Turnstile 人机验证，再将出口 IP 发送至 proxycheck.io 与 StopForumSpam。",
   },
 
   errors: {
     network: "网络请求失败，请稍后重试。",
-    badRequest: "请求不合法，本项无法完成。若刷新后仍然如此，请反馈给我们。",
-    malformed: "接口返回的数据不完整，本项按检测失败处理。",
+    badRequest: "请求无效，本项无法完成。刷新后若仍如此，请联系我们。",
+    malformed: "响应数据不完整，本项按检测失败处理。",
     rateLimited: "请求过于频繁，请稍后重试。",
     humanVerification: "人机验证未通过，请重试。",
-    upstream: "数据源不可用，本项未能完成检测。",
-    clientIp: "未能确定你的出口 IP。",
+    upstream: "数据源不可用，本项未能完成。",
+    clientIp: "未能确定出口 IP。",
     unknown: "检测失败，请稍后重试。",
   },
 
   dns: {
     title: "公共 DNS 服务器 · Preflight",
     description:
-      "策展的公共 DNS 解析器清单——Cloudflare、Google、Quad9、AliDNS 等，标注地区与过滤级别。",
+      "常用公共 DNS 服务器清单，涵盖 Cloudflare、Google、Quad9、AliDNS 等，标注地区与用途。",
     heading: "公共 DNS 服务器",
     tableHeaders: {
       ip: "IP",
@@ -346,40 +341,38 @@ export const ZH_HANS: Copy = {
       family: "家庭保护",
       adblock: "拦截广告",
     },
-    cliHint:
-      "想测你这台机器上实际可用的？在 CLI 里执行 preflight dns --check。",
+    cliHint: "想在本机实测连通性与延迟？在 CLI 中运行 preflight dns --check。",
   },
 
   guide: {
     title: "CLI 使用手册 · Preflight",
     description:
-      "Preflight CLI 的使用方法：安装、命令与参数、退出码、配置、JSON 输出与常见场景。",
+      "Preflight CLI 使用手册：安装、命令参数、退出码、配置、JSON 输出与常见场景。",
     heading: "CLI 使用手册",
-    lede: "Preflight CLI 在终端中对网络环境执行一次完整体检——10 项全测，最终给出带覆盖度的综合结论。不存储任何检测结果，探测直连第三方服务，不经过本站服务器。本页仅说明使用方法；各检测项的含义见首页。",
+    lede: "在终端运行全部 10 项网络体检，输出带覆盖度的综合结论。探测直连第三方、不存储结果；各检测项含义见首页。",
     install: {
       heading: "安装",
-      intro:
-        "每个平台一条命令——安装脚本会自动从 GitHub Releases 下载对应平台的二进制文件：",
+      intro: "按平台执行对应命令，从 GitHub Releases 自动下载并安装：",
       linuxLabel: "Linux / macOS",
       windowsLabel: "Windows（PowerShell）",
-      verify: "安装完成后验证：",
+      verify: "验证安装：",
     },
     sections: [
       {
         heading: "快速开始",
-        paras: ["直接运行 preflight 即可开始体检，无需任何子命令："],
+        paras: ["直接运行 preflight 即可体检，无需子命令："],
         code: ["preflight"],
         table: { headers: [], rows: [] },
         after: [
-          "所有探测并发执行，完成后一次性输出报告：首先是综合结论（低 / 中 / 高风险，或「数据不足」）及覆盖度（n/10），随后是各检测项的详细结果。",
-          "进度提示仅在交互式终端的 stderr 输出——stdout 始终是一份完整的报告，重定向到文件时不会混入进度信息。",
+          "所有探测并发执行并一次性输出完整报告：综合结论（低 / 中 / 高风险或「暂无结论」）、覆盖度（n/10）及逐项结果。",
+          "进度提示仅输出到交互式终端的 stderr；stdout 保持干净，可直接管道或重定向到文件。",
         ],
       },
       {
         heading: "命令与参数",
-        paras: ["共五条命令，体检为默认命令："],
+        paras: ["共五条命令，不带子命令时默认执行体检："],
         code: [
-          "preflight [OPTIONS]            # 体检（默认命令）",
+          "preflight [OPTIONS]            # 体检（默认）",
           "preflight dns [--check]        # 公共 DNS 服务器清单",
           "preflight config <ACTION>      # 查看与修改配置",
           "preflight update               # 更新到最新版",
@@ -388,45 +381,45 @@ export const ZH_HANS: Copy = {
         table: {
           headers: ["参数", "说明"],
           rows: [
+            ["--lang <LANG>", "界面语言（en / zh-hans）。全局参数，位置不限。"],
             [
-              "--lang <LANG>",
-              "界面语言：en / zh-hans。全局参数，可置于任意位置。",
+              "--json",
+              "输出机器可读的 JSON（支持体检与 dns），须放在子命令之前。",
             ],
-            ["--json", "输出机器可读的 JSON。需置于子命令之前。"],
-            ["-v, --verbose", "在报告中附上各检测项的说明。"],
-            ["-V / --version", "输出短版本号 / 完整版本信息。"],
+            ["-v, --verbose", "展开各项字段与说明（默认输出为紧凑模式）。"],
+            ["-V / --version", "短版本号 / 完整版本信息。"],
           ],
         },
         after: [
-          "未显式指定语言时，按以下顺序解析：--lang 参数 > 配置项 language > 系统 locale > 英文。",
+          "语言解析优先级：--lang > 配置项 language > 系统 locale > 英文（update 与 uninstall 不读取配置文件）。",
         ],
       },
       {
-        heading: "体检与退出码",
-        paras: ["退出码是脚本集成时的关键约定："],
+        heading: "退出码与输出",
+        paras: ["退出码面向脚本集成设计："],
         code: [],
         table: {
           headers: ["退出码", "含义"],
           rows: [
             [
               "0",
-              "体检完成，与风险档位无关。风险档位应从报告或 JSON 输出中读取，而非退出码——若以退出码表达风险，脚本将无法区分「高风险」与「工具运行失败」。",
+              "体检完成，与风险档位无关——请从报告或 JSON 读取档位，避免脚本把高风险与工具报错混为一谈。",
             ],
-            ["1", "工具自身运行失败（配置不合法、语言无效等）。"],
+            ["1", "工具自身报错（配置不合法、语言无效等）。"],
             [
               "2",
-              "体检已执行，但未产出任何贡献信号，结论为「数据不足」。报告仍会正常输出。",
+              "体检已运行但未产出可用信号（结论为「暂无结论」），报告仍会输出。",
             ],
           ],
         },
         after: [
-          "当 stdout 不是终端（管道、重定向）时自动关闭彩色输出；也可通过 NO_COLOR 环境变量或 config set no-color true 关闭。报告宽度在渲染前根据终端窗口测量一次；重定向输出时使用固定宽度。",
+          "stdout 非终端（管道或重定向）时自动关闭彩色，也可通过 NO_COLOR 或 config set no-color true 关闭；终端宽度自适应，重定向时使用固定宽度。",
         ],
       },
       {
         heading: "preflight dns",
         paras: [
-          "列出内置的公共 DNS 服务器清单（IP / 提供商 / 地区 / 过滤级别，与本站 DNS 清单页使用同一份数据）。附加 --check 时，将向每台服务器发送真实 DNS 查询，实测连通性与延迟：",
+          "列出内置公共 DNS 清单（IP / 提供商 / 地区 / 用途，与本站 DNS 清单页同源）。加 --check 可向每台服务器发真实 UDP 查询，实测连通性与延迟：",
         ],
         code: [
           "preflight dns",
@@ -438,12 +431,9 @@ export const ZH_HANS: Copy = {
           rows: [
             [
               "ok",
-              "收到应答，且 TXID 匹配、RCODE 为 NOERROR、至少包含一条非私网 A 记录。",
+              "收到应答，TXID 匹配、RCODE 为 NOERROR，且至少有一条非私网 A 记录。",
             ],
-            [
-              "suspicious",
-              "收到应答但不满足上述全部条件——可能存在劫持或污染。",
-            ],
+            ["suspicious", "收到应答但不满足上述条件，可能存在劫持或污染。"],
             ["unreachable", "超时未收到有效应答。"],
           ],
         },
@@ -452,7 +442,7 @@ export const ZH_HANS: Copy = {
       {
         heading: "preflight config",
         paras: [
-          "config path 打印配置文件路径；config list 与 config get 打印生效值（合并全部来源之后）；config set 与 config unset 写入配置文件：",
+          "path 打印配置文件路径；list 与 get 查看合并后的生效值；set 与 unset 写入配置文件：",
         ],
         code: [
           "preflight config set language zh-hans",
@@ -475,45 +465,27 @@ export const ZH_HANS: Copy = {
           ],
         },
         after: [
-          "可配置的键为白名单——判级阈值与检测项开关不可配置。",
-          "API key 有意不提供明文参数：明文会写入 shell 历史记录，并出现在 ps 的进程列表中。",
-          "若刚写入的键被更高优先级的来源覆盖（--lang、PROXYCHECK_API_KEY、NO_COLOR），命令会在 stderr 给出提示。",
+          "仅允许配置上述四个白名单键，判级阈值与检测项开关不可配置。",
+          "proxycheck-key 不提供明文参数，避免进入 shell 历史或 ps 列表。若刚写入的值被更高优先级来源覆盖，stderr 会给出提示。",
         ],
       },
       {
-        heading: "配置来源与优先级",
+        heading: "配置文件、优先级与环境变量",
         paras: [
-          "优先级固定为：命令行参数 > 环境变量 > 配置文件 > 内置默认值。",
-          "配置文件为 TOML 格式，键名使用下划线（proxycheck_key、no_color）。遇到未知键会报错退出，而非静默忽略——拼写错误的键不会表现为「已配置但未生效」。Unix 系统上文件权限设为 600。",
+          "优先级：命令行参数 > 环境变量 > 配置文件 > 内置默认。",
+          "配置文件为 TOML 格式，使用下划线键名（proxycheck_key、no_color），遇到未知键会报错退出。默认路径：Linux / macOS 为 $XDG_CONFIG_HOME/preflight/config.toml（或 ~/.config/preflight/config.toml，权限 600）；Windows 为 %APPDATA%\\preflight\\config.toml。",
         ],
-        code: [],
-        table: {
-          headers: ["平台", "配置文件路径"],
-          rows: [
-            [
-              "Linux / macOS",
-              "$XDG_CONFIG_HOME/preflight/config.toml，未设 XDG 时为 ~/.config/preflight/config.toml",
-            ],
-            ["Windows", "%APPDATA%\\preflight\\config.toml"],
-            ["任意", "环境变量 PREFLIGHT_CONFIG 可指定任意路径，优先级最高。"],
-          ],
-        },
-        after: [],
-      },
-      {
-        heading: "环境变量",
-        paras: [],
         code: [],
         table: {
           headers: ["变量", "作用"],
           rows: [
             [
               "PROXYCHECK_API_KEY",
-              "proxycheck key，优先于配置文件；空值视为未设置。",
+              "覆盖配置文件中的 proxycheck_key；空值视为未设置。",
             ],
             [
               "NO_COLOR",
-              "存在且非空即关闭彩色输出（遵循 no-color.org 约定，不校验具体值）。",
+              "存在且非空即关闭彩色输出（遵循 no-color.org 约定）。",
             ],
             ["PREFLIGHT_CONFIG", "覆盖配置文件路径。"],
           ],
@@ -523,7 +495,7 @@ export const ZH_HANS: Copy = {
       {
         heading: "proxycheck API key",
         paras: [
-          "「IP 类型与风险」检测及归属查询通过 proxycheck.io 完成。未设置 key 时使用其匿名额度（每日 100 次查询）；设置免费 key 后提升至每日 1000 次：",
+          "IP 风险（O4）与归属查询（O1/C1）通过 proxycheck.io 完成。无 key 时匿名额度为每出口 IP 每日 100 次（同一代理节点上与他人共享）；配置免费 key 后可提升至每日 1000 次：",
         ],
         code: [
           "preflight config set proxycheck-key    # 或 export PROXYCHECK_API_KEY=…",
@@ -531,17 +503,17 @@ export const ZH_HANS: Copy = {
         ],
         table: { headers: [], rows: [] },
         after: [
-          "key 不会出现在任何输出中——包括报告、--json 与错误信息。CLI 直连 proxycheck、使用你自己的配额，不经过本站，也不占用网页版的共享配额。",
+          "key 不会出现在报告、--json 或错误信息中。CLI 直连 proxycheck、使用你自己的配额，不经过本站，也不占用网页版共享配额。",
         ],
       },
       {
         heading: "--json 输出",
         paras: [
-          "preflight --json 输出单个 JSON 对象：verdict（形态与档位）、coverage（done / failed / total）、signals（三态：true / false / null——null 表示未知，不等同于 false），以及 checks 下每个检测项各一个条目（完成时带各自字段，失败时带 upstream / quotaExhausted / local 之一的原因）。",
+          "preflight --json 输出单个 JSON 对象：verdict（stage 取值为 insufficient / preliminary / full；insufficient 时 level 为 null）、coverage（done / failed / total）、三态 signals（true / false / null，null 表示未知而非 false）以及 checks 下各检测项结果（失败项带 upstream / quotaExhausted / local 之一的原因）。",
         ],
         code: [
           "{",
-          '  "verdict":  { "stage": "final", "level": "low" },',
+          '  "verdict":  { "stage": "full", "level": "low" },',
           '  "coverage": { "done": 10, "failed": 0, "total": 10 },',
           '  "signals":  { "ipv6Leak": false, "dnsEgressLeak": false, … },',
           '  "checks":   { "O1": { "status": "done", … }, … }',
@@ -549,7 +521,21 @@ export const ZH_HANS: Copy = {
         ],
         table: { headers: [], rows: [] },
         after: [
-          'preflight --json dns 使用独立 schema：{ "servers": [ … ] }，每项包含 ip / name / region / variant；执行过 --check 时额外包含 check 块。',
+          'preflight --json dns 使用独立 schema：{ "servers": [ … ] }，包含 ip / name / region / variant，执行 --check 时附带 check 字段。',
+        ],
+      },
+      {
+        heading: "更新与卸载",
+        paras: ["更新至最新版本，或从本机移除 Preflight CLI："],
+        code: [
+          "preflight update",
+          "preflight uninstall",
+          "preflight uninstall --purge",
+        ],
+        table: { headers: [], rows: [] },
+        after: [
+          "update 会检查 GitHub Releases 并复用官方安装脚本完成更新（仅支持官方脚本安装，源码构建请自行重新编译）。",
+          "uninstall 删除二进制与安装记录并保留配置；加 --purge 会一并删除默认配置目录（不会触碰 PREFLIGHT_CONFIG 指定的自定义路径）。",
         ],
       },
     ],
@@ -558,12 +544,12 @@ export const ZH_HANS: Copy = {
       items: [
         {
           title: "切换代理节点后",
-          body: "在执行对 IP 敏感的操作前先运行一次体检——确认 DNS、UDP、IPv6 流量均未绕过代理，且出口 IP 的风险分处于正常范围。",
+          body: "使用敏感服务前先体检，确认 DNS、UDP、IPv6 未绕过代理，且出口 IP 风险处于可控范围。",
           code: ["preflight"],
         },
         {
           title: "脚本与自动化",
-          body: "结合 --json 与退出码使用。风险档位从 JSON 输出中读取；退出码仅表示工具是否正常运行完毕。",
+          body: "结合 --json 与退出码：退出码反映工具是否正常结束，风险档位从 JSON 读取。",
           code: [
             "out=$(preflight --json) || exit 1",
             "level=$(echo \"$out\" | jq -r '.verdict.level')",
@@ -572,7 +558,7 @@ export const ZH_HANS: Copy = {
         },
         {
           title: "已启用代理，但仍触发风控",
-          body: "查看报告中的 O5（DNS 出口泄露）、O6（UDP 出口一致性）、O3（IPv6 泄露）与 C3（TUN 未开启）；附加 -v 可查看各检测项的说明。",
+          body: "重点查看 O5（DNS 出口）、O6（UDP 出口）、O3（IPv6 泄露）与 C3（TUN 未开启）；加 -v 查看完整字段与说明。",
           code: ["preflight -v"],
         },
         {
@@ -593,34 +579,34 @@ export const ZH_HANS: Copy = {
     privacyLink: "隐私说明",
     termsLink: "使用条款",
     privacy: {
-      updated: "最后更新：2026-08-14",
+      updated: "最后更新：2026-12-13",
       title: "隐私说明 · Preflight",
       heading: "隐私说明",
-      lede: "Preflight 没有账号、没有数据库、不做访问统计。你在这里检测的一切都不会被存下来。",
+      lede: "无账号、无数据库、无访问统计，不存储你的任何检测结果。",
       sections: [
         {
           heading: "我们存了什么",
-          body: "什么都没存。每一项检测要么在你的浏览器里算完，要么原样转发给第三方再把结果返给你。检测结果、IP 地址、报告，都不会写进我们持有的任何存储。",
+          body: "不存储任何个人或检测数据。检测要么在浏览器本地完成，要么经 Worker 转发第三方后直接返回，不落库、不留存 IP 或报告（仅维护一个不含 IP 的共享日配额计数）。",
         },
         {
-          heading: "浏览器会直接访问的第三方",
-          body: "页面加载后会自动发起三项检测，均由浏览器直接发出：IPv6 检测访问 ipify，DNS 出口检测访问 ip-api.com，UDP 出口检测访问 stun.cloudflare.com 与 stun.l.google.com。IP 风险检测只在你手动触发时才跑：先加载 Cloudflare Turnstile 做人机验证，随后出口 IP 会被发送至 proxycheck.io 与 StopForumSpam。这些服务都会看到你的出口 IP，并按各自的隐私政策处理。",
+          heading: "涉及的第三方",
+          body: "页面加载时，浏览器会直连 ipify（IPv6）、ip-api.com（DNS 出口）以及 stun.cloudflare.com、stun.l.google.com（UDP 出口）。手动触发 IP 风险检测时，浏览器先加载 Cloudflare Turnstile 人机验证，随后由本站 Worker 将出口 IP 发往 proxycheck.io 与 StopForumSpam 查询。各第三方按其自身隐私政策处理收到的出口 IP。",
         },
         {
           heading: "Cookie 与本地存储",
-          body: "本站不设置任何 Cookie，也不接入访问统计。留在你设备上的只有主题偏好（浅色 / 深色 / 跟随系统），存在 localStorage 的 preflight-theme 键里，不会离开你的浏览器。语言完全由 URL 路径决定，不做任何记忆。",
+          body: "不设 Cookie，不接统计。本地仅在 localStorage 的 preflight-theme 键中保存主题偏好（浅色 / 深色 / 跟随系统），不会离开浏览器；语言完全由 URL 路径决定。",
         },
         {
           heading: "风险查询不带标记",
-          body: "发往 proxycheck.io 的请求带 p=0 与 tag=0，因此这次查询不会被打标，也不会作为一条具名查询出现在对方的后台里。",
+          body: "发往 proxycheck.io 的请求附带 p=0（紧凑输出）与 tag=0，使查询不被打标，也不会记入对方后台的正向检出日志。",
         },
         {
           heading: "命令行工具",
-          body: "Preflight CLI 直接访问第三方服务，检测流量从不经过本站。它除了你自己机器上的配置文件之外不写任何东西。",
+          body: "Preflight CLI 直连第三方服务，不经过本站服务器；不保存检测结果，仅在配置时写入你本机的配置文件。",
         },
         {
           heading: "托管",
-          body: "本站跑在 Cloudflare Workers 上，请求由 Cloudflare 边缘按其对网络内任何站点的通行方式处理。",
+          body: "本站托管于 Cloudflare Workers，请求由 Cloudflare 边缘按其标准网络方式处理，O1 的出口 IP 归属亦来自边缘请求元数据。",
         },
       ],
     },
@@ -629,31 +615,31 @@ export const ZH_HANS: Copy = {
       contactHeading: "联系我们",
       title: "使用条款 · Preflight",
       heading: "使用条款",
-      lede: "简短版：这是一个免费的诊断工具，按现状提供。请在你自己负责的网络上使用。",
+      lede: "免费的网络诊断工具，按现状提供；请仅用于你自有或已获授权测试的网络。",
       sections: [
         {
           heading: "按现状提供",
-          body: "Preflight 免费提供、按现状提供，不附带任何形式的担保。检测可能失败、可能返回过时数据，也可能在不预先通知的情况下不可用。",
+          body: "Preflight 免费按现状提供，不附带任何明示或默示担保。检测可能失败、数据可能滞后，服务也可能随时中断。",
         },
         {
-          heading: "是信号，不是保证",
-          body: "每一条结论描述的都是某一时刻、从某一个观测点看到的信号。结论干净不等于你一定匿名、安全或合规；结论被标红也不等于存在违规事实。不要把本工具当作重要决策的唯一依据。",
+          heading: "仅作信号，不构成保证",
+          body: "检测结果仅反映某一时刻、单一观测点看到的信号。低风险不代表绝对匿名、安全或合规，标黄或标红也不构成违规证明，请勿将其作为关键决策的唯一依据。",
         },
         {
-          heading: "可接受的使用",
-          body: "请只用 Preflight 检测你自有或已获授权测试的网络。不要大规模自动化调用这些接口，也不要把它用于攻击或规避风控。本站有限流与每日配额，且可能在不预先通知的情况下执行。",
+          heading: "合理使用",
+          body: "请仅检测你自有或已获授权的网络。请勿大规模自动化调用本站接口，或用于攻击及规避风控。本站实行限流与每日配额，并可能随时调整。",
         },
         {
           heading: "第三方服务",
-          body: "检测依赖 ipify、ip-api.com、Cloudflare STUN 与 Turnstile、proxycheck.io、StopForumSpam。它们的数据与条款归其各自所有，我们不对其准确性与可用性作任何陈述。",
+          body: "检测依赖 ipify、ip-api.com、Cloudflare（STUN 与 Turnstile）、Google STUN、proxycheck.io 及 StopForumSpam。各服务的准确性、可用性与条款由其自行负责。",
         },
         {
-          heading: "可用性",
-          body: "本站不承诺可用性。接口、检测项与本站本身都可能随时变更或下线。",
+          heading: "服务可用性",
+          body: "本站不承诺持续可用，接口、检测项及站点本身均可能随时变更或下线。",
         },
         {
           heading: "责任限制",
-          body: "在法律允许的最大范围内，我们不对因使用本站或依赖其结果而产生的任何损失或损害承担责任。",
+          body: "在法律允许的最大范围内，我们不对因使用 Preflight 或依赖其检测结果而产生的任何损失承担责任。",
         },
       ],
     },

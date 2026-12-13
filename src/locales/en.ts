@@ -22,8 +22,7 @@ export const EN = {
     why: "Why",
     install: "Install CLI",
     compare: "Comparison",
-    /** 跨页导航项（其余都是首页锚点），因此顶栏与锚点组分开排布。
-     *  短标签：顶栏容不下「Public DNS list」那样的完整标题。 */
+    /** 跨页导航项（其余都是首页锚点），因此顶栏与锚点组分开排布。 */
     dns: "DNS list",
     /** 第二个跨页导航项：CLI 使用手册（spec docs/specs/2026-08-14-cli-guide-page.md）。 */
     guide: "CLI guide",
@@ -32,6 +31,7 @@ export const EN = {
     /** 主题切换器：三态下拉（浅色/深色/跟随系统），规格 §2 决策 1。 */
     theme: {
       label: "Theme",
+      separator: ": ",
       light: "Light",
       dark: "Dark",
       system: "Follow system",
@@ -51,22 +51,21 @@ export const EN = {
     fullBadge: "Full · IP risk score included",
     summary: {
       insufficient:
-        'Automated checks haven\'t finished, or all of them failed — no verdict yet. Please wait, or retry any item marked "Check failed" below.',
+        'No check has produced a usable signal yet. Wait for checks to finish, or retry items marked "Check failed" below.',
       preliminaryLow:
-        "No anomalies found by the automated checks. IP risk score isn't included yet, so this verdict is preliminary.",
+        "No risk signals found in the completed checks. IP risk score isn't included yet, so this verdict is preliminary.",
       preliminaryMedium:
-        "The automated checks found suspicious signals — review the items marked yellow below first.",
-      fullLow: "No anomalies found in any check.",
-      fullMedium:
-        "Suspicious signals found — review the items marked yellow below.",
+        "Risk signals found in the automatic checks — review the flagged items below.",
+      fullLow: "No risk signals found in the completed web checks.",
+      fullMedium: "Risk signals found — review the flagged items below.",
       fullHigh:
-        "Your exit IP is high risk. IP-sensitive services are quite likely to flag you right now.",
+        "Your exit IP is high risk — IP-sensitive services are likely to flag or block it.",
     },
     exitIpLabel: "Exit IP",
     exitIpUnknown: "Unavailable",
     /** 「真实 IP」一词禁用（CONTEXT.md）。 */
     exitIpNote:
-      "This is the public address your traffic leaves the proxy with, not the machine address behind the proxy.",
+      "Public address your traffic exits through — not the local address behind a proxy.",
     /** 控制台右栏 eyebrow（原型「综合结论」），非「分档」本身的文案。 */
     summaryLabel: "Overall verdict",
     /** 控制台顶部运行指示（原型 .live）：是否还有在线项在检测中。 */
@@ -84,7 +83,7 @@ export const EN = {
     failed: "Check failed",
     pending: "Not run yet",
     total: "10 items total",
-    hint: "The verdict only covers completed items. Items that need the CLI are structurally out of reach for a webpage — install the CLI to test them.",
+    hint: "Verdict reflects completed items only. CLI-only items can't run in a browser — use the CLI for full coverage.",
   },
 
   cardStatus: {
@@ -125,7 +124,7 @@ export const EN = {
     O1: {
       title: "Exit IP and Ownership",
       meaning:
-        "This is what every service you connect to sees as you. The further this location is from where you actually are, the more likely your traffic gets flagged as anomalous.",
+        "The public IP and location every service sees for your requests. Sudden region shifts or mismatches with other signals (timezone, DNS, IPv6) can trigger risk checks.",
       fields: {
         location: "Location",
         asn: "ISP / ASN",
@@ -136,12 +135,11 @@ export const EN = {
     },
     O2: {
       title: "System Timezone Consistency",
-      match: "System timezone matches the exit IP timezone.",
-      mismatch: "System timezone does not match the exit IP timezone.",
-      unknown:
-        "The edge didn't return a timezone for the exit IP — can't compare.",
       meaning:
-        "A timezone mismatch is one of the most common proxy tells: the IP says United States, but the system clock says Beijing time — anti-abuse controls catch that instantly.",
+        "A common proxy tell: an exit IP in the US paired with a system clock in Beijing time is an easy signal for anti-abuse checks.",
+      match: "System timezone matches exit IP timezone.",
+      mismatch: "System timezone does not match exit IP timezone.",
+      unknown: "Exit IP timezone unavailable — cannot compare.",
       /**
        * 必须显式区分两个时区来源（规格 2.2 / 验收标准 2）。
        * CLI 那一侧的完整说明归 C4 卡，这里只留最小限定 + 指路，避免两张卡讲同一段话。
@@ -153,31 +151,31 @@ export const EN = {
     },
     O3: {
       title: "IPv6 Leak",
-      leak: "IPv6 exit detected — your IPv6 traffic is bypassing the proxy and connecting directly.",
-      disabled: "No IPv6 exit detected — no IPv6 leak.",
+      leak: "IPv6 exit reachable — IPv6 traffic may bypass an IPv4-only proxy.",
+      disabled: "No IPv6 exit reachable — no IPv6 leak.",
       meaning:
-        "Most proxies only handle IPv4. If your machine has IPv6, some traffic slips past the proxy and goes out directly, exposing an address from a different location — you think you're on a US IP, but the other side also sees your home broadband's IPv6.",
+        "Many proxies only tunnel IPv4. If your device has IPv6, IPv6 traffic can connect directly and expose your ISP's location alongside your proxied IPv4.",
       ipv6Label: "IPv6 exit address",
       failed:
-        "The IPv6 comparison probe didn't complete — this item can't be determined. This does not mean you have no IPv6 — retry once your network is back.",
+        "IPv6 probe didn't complete — this item can't be determined. This does not mean you have no IPv6; retry when your network recovers.",
       /**
        * O3 自动执行、无控件可挂披露，只能就地放在卡片说明位（终审修复波：ipify 无就地披露）。
-       * O4 遵守了「重试按钮写明第三方」这条规则（consentButton 兼作 retryLabel），O3 之前没有。
+       * O4 遵守了「重试按钮写明第三方」这条规则（consentButton 兼作 retryLabel），O3 保持一致。
        */
       thirdPartyNote:
-        "This check runs directly from your browser against ipify (api.ipify.org / api6.ipify.org), so your exit address is visible to ipify. It never passes through, and is never stored by, this site.",
-      retryLabel: "Retry (queries ipify from your browser again)",
+        "Runs directly from your browser via ipify (api.ipify.org / api6.ipify.org); ipify sees your exit IP, and this site never receives or stores it.",
+      retryLabel: "Retry (queries ipify again)",
     },
     O4: {
       title: "IP Type & Risk",
-      idle: "On-demand check — you need to trigger it manually.",
+      idle: "On-demand check — trigger manually to run.",
       /** ADR-0008：第三方调用必须写在触发它的控件上。文案改动前先读 ADR-0008。 */
-      consentButton: "Check IP risk (sends your exit IP to proxycheck.io)",
+      consentButton: "Check IP risk (sends exit IP to proxycheck.io)",
       /** 终审修复波：Turnstile 会加载 challenges.cloudflare.com 且把出口 IP 提交给 Cloudflare。 */
       consentNote:
-        "Clicking first loads Cloudflare Turnstile (challenges.cloudflare.com) for bot verification; your exit IP is submitted to Cloudflare as part of that check. It then also queries StopForumSpam for abuse records on that IP. This site stores none of the query results.",
+        "Loads Cloudflare Turnstile (challenges.cloudflare.com) first for bot verification, then queries proxycheck.io and StopForumSpam with your exit IP. No results are stored.",
       meaning:
-        "Datacenter IPs, public proxies, and heavily abused IPs are the most direct trigger for anti-abuse controls. The higher the risk score, the more likely you are to get blocked at login or on requests.",
+        "Datacenter IPs, public proxies, and abused addresses are the primary triggers for anti-abuse blocks — higher risk scores mean higher friction at login or API calls.",
       fields: {
         networkType: "Network type",
         riskScore: "Risk score",
@@ -199,160 +197,158 @@ export const EN = {
       },
       noDetection: "None detected",
       hostingNote:
-        "A datacenter IP is a per-item flag — it doesn't raise the overall verdict by itself, but it does draw more attention from anti-abuse controls.",
+        "Datacenter IPs and proxy/VPN detections are per-item flags — they don't raise the overall verdict on their own, though they draw closer scrutiny.",
       /**
        * 契约 §6 的呈现义务：`anonymous: true` 且分数 51–75 时会出现「结论高 · 分项黄」，
        * 缺了这句解释，用户看到高风险结论却找不到哪一项显红，会以为结论算错了。
        * 与 CLI 的 `values.anonymous_flag` 说同一件事，措辞对齐。
        */
       anonymousNote:
-        "This IP is currently used as an anonymising address — the high-risk threshold drops to 51 for it.",
+        "This IP is currently flagged as an anonymising address — the high-risk threshold drops to 51.",
       abuse: {
         listed: "Listed",
         clean: "Clean",
         /** 第三方不可用时必须显示「未知」，不得冒充「无收录」（docs/api.md 3.1）。 */
-        unknown: "Unknown (data source unavailable)",
+        unknown: "Unknown (source unavailable)",
       },
       quotaExhausted:
-        'Today\'s quota is exhausted. This item counts as "Check failed" toward coverage and resets after UTC midnight; other items and the preliminary verdict are unaffected.',
+        'Today\'s shared quota is exhausted (resets at UTC 00:00). Counted as "Check failed" in coverage; other checks and the preliminary verdict are unaffected.',
       turnstileMissing:
-        "The human-verification widget isn't configured — this item is unavailable for now.",
+        "Human verification isn't configured — this check is temporarily unavailable.",
     },
     O5: {
       title: "DNS Egress Leak",
       meaning:
-        "If your DNS queries leave from a different country than your proxied traffic, whoever operates that resolver — and anyone watching that path — can see which sites you're resolving, even while your HTTP/TCP traffic looks proxied. This is one of the two most common split-tunnel leaks (the other is UDP, see O6).",
+        "If DNS queries exit from a different country than your proxy, that resolver and path can see every domain you look up — even while HTTP/TCP is proxied. Along with UDP (O6), this is a common split-tunnel leak.",
       /** 契约 §5.5 呈现约束：缺了这句，用户会拿浏览器 DoH 的绿色结论去为命令行工具背书。 */
       scopeNote:
-        "This checks the DNS path your browser actually uses. If your browser has Secure DNS (DoH) enabled, its result can differ from your command-line tools, which use the system resolver instead — that's covered by the CLI. If the two disagree, trust the CLI.",
+        "Checks your browser's DNS path. With browser Secure DNS (DoH) enabled, this can differ from the system resolver used by terminal tools — trust the CLI if they disagree.",
       resolverLabel: "Resolver location",
       /** 契约 §2.1／§2.5 硬约束 1：resolver 归属只展示，不参与判定。 */
       resolverNote:
-        "Shown for reference only — it doesn't affect the verdict. Which country your resolver sits in depends on which DNS provider you picked, not on whether your traffic is proxied.",
+        "Reference only — doesn't affect the verdict. Resolver location reflects your chosen DNS provider, not whether traffic is proxied.",
       ecsLabel: "DNS client subnet country",
       exitLabel: "Exit IP country",
-      leak: "Your DNS queries appear to leave from a different country than your exit IP — DNS may be bypassing the proxy.",
+      leak: "DNS queries appear to exit from a different country than your exit IP — DNS may be bypassing the proxy.",
       noLeak:
-        "Your DNS queries appear to leave from the same country as your exit IP — no DNS egress leak detected.",
+        "DNS queries exit from the same country as your exit IP — no DNS egress leak detected.",
       /** 三种「无从比对」各一条独立说明，都不得回退成「泄露」或「未泄露」（契约 §2.5 硬约束 3）。 */
       noEcs:
-        "Your DNS provider doesn't send EDNS Client Subnet data, so this can't determine whether your DNS queries are proxied.",
+        "Your DNS provider doesn't send EDNS Client Subnet (ECS) data, so DNS proxying can't be determined.",
       unmappedCountry:
-        "Your resolver reported a client-subnet location we don't recognize, so this can't be compared.",
+        "Resolver reported an unrecognized client-subnet location — cannot compare.",
       unknownExitCountry:
-        "The exit IP's country isn't available yet (see the Exit IP check above), so this can't be compared.",
+        "Exit IP country unavailable (see O1) — cannot compare.",
       failed:
-        "The DNS egress probe didn't complete — this item can't be determined. Retry once your network is back.",
+        "DNS egress probe didn't complete — retry when your network recovers.",
       thirdPartyNote:
-        "This check runs directly from your browser against ip-api.com (a freshly randomized subdomain each time), so your exit address is visible to it. It never passes through, and is never stored by, this site.",
-      retryLabel: "Retry (queries ip-api.com from your browser again)",
+        "Runs directly from your browser via a random ip-api.com subdomain; ip-api.com sees your exit IP, and this site never receives or stores it.",
+      retryLabel: "Retry (queries ip-api.com again)",
     },
     O6: {
       title: "UDP Egress Consistency",
       meaning:
-        "Most proxies only reliably capture TCP. If UDP traffic slips out through a different path, it can expose a different address than the one your other traffic shows — including to services that use UDP directly (WebRTC, some game and VoIP clients, and select AI tooling).",
+        "Many proxies only tunnel TCP reliably. Direct UDP traffic (WebRTC, QUIC/HTTP3, VoIP, some clients) can leak a different exit address than your TCP proxy.",
       reflexiveLabel: "UDP reflexive address",
       exitLabel: "Exit IP",
       mismatch:
-        "Your UDP traffic appears to exit from a different address than your exit IP — UDP may be bypassing the proxy.",
+        "UDP traffic appears to exit from a different address than your exit IP — UDP may be bypassing the proxy.",
       noMismatch:
-        "Your UDP traffic appears to exit from the same address as your exit IP — no UDP egress mismatch detected.",
+        "UDP traffic exits from the same address as your exit IP — no UDP egress mismatch detected.",
       /** 三种「无从比对」各一条，且必须与命中／未命中在措辞上可区分（契约 §2.6 判定表第 2/3/4 行）。 */
       familyMismatch:
-        "Fewer than two reflexive addresses in the same address family as your exit IP (IPv4/IPv6) came back, so there's nothing to compare on equal terms.",
-      unknownExitIp:
-        "The exit IP isn't available yet (see the Exit IP check above), so this can't be compared.",
+        "Fewer than two reflexive addresses matched your exit IP's address family (IPv4/IPv6) — cannot compare.",
+      unknownExitIp: "Exit IP unavailable (see O1) — cannot compare.",
       stunDisagree:
-        "The two STUN servers reported different addresses, so there's no single reliable value to compare — this can happen with multi-exit clusters or symmetric NAT.",
+        "The two STUN servers returned different addresses — cannot compare (common with multi-exit clusters or symmetric NAT).",
       /** 契约 §5.6 呈现约束：必须区分「浏览器不允许」与「探测超时」，且前者绝不渲染成绿色。 */
       webrtcUnavailable:
-        "Your browser has WebRTC disabled, so this item can't determine whether UDP is proxied. The CLI isn't affected by this — it uses a raw UDP socket, not your browser's WebRTC stack.",
+        "WebRTC is disabled in your browser, so UDP proxying can't be checked here. The CLI uses raw UDP sockets and isn't affected.",
       stunUnanswered:
-        "Neither STUN server answered before the timeout — likely a transient network issue. Retry.",
+        "Both STUN servers timed out — likely a temporary network issue. Please retry.",
       thirdPartyNote:
-        "This check uses your browser's WebRTC to exchange STUN requests with stun.cloudflare.com and stun.l.google.com, so your UDP reflexive address is visible to them. It never passes through, and is never stored by, this site.",
-      retryLabel:
-        "Retry (probes stun.cloudflare.com and stun.l.google.com again)",
+        "Uses WebRTC STUN against stun.cloudflare.com and stun.l.google.com; they see your UDP reflexive address, and this site never receives or stores it.",
+      retryLabel: "Retry (probes stun.cloudflare.com & stun.l.google.com)",
     },
     C1: {
-      title: "Real Public IP",
+      title: "Real Public IP and Ownership",
       meaning:
-        "Your real public IP, obtained via a direct-connect echo service in mainland China — rule-based proxies route it directly. A webpage can only see the exit IP, not the machine behind the proxy — that's a capability boundary, not something we skipped.",
+        "Checks your real ISP public IP and ownership via a mainland China echo service (routed directly by rule-based proxies). A webpage can only see the proxy exit IP.",
     },
     C2: {
       /** 契约 §1 收缩：DNS 泄露判定拆到 O5，本项只剩「本地 DNS 服务器配置」（ADR-0014）。 */
       title: "Local DNS Server Configuration",
       meaning:
-        "Which server handles your DNS queries, and how it's configured — a webpage structurally can't read this. Whether those queries are actually leaving through the proxy is a separate check, see O5.",
+        "Reads the DNS servers configured on your OS, which a browser cannot access. Whether queries actually exit through the proxy is checked separately by O5.",
     },
     C3: {
       title: "Proxy Detection (env vars / system proxy / TUN)",
       meaning:
-        'Requires reading local environment variables and the system proxy configuration. The CLI can catch cases like "you think your proxy is on but it isn\'t actually taking effect."',
+        "Inspects local proxy environment variables, system proxy settings, and TUN/VPN interfaces to catch cases where a proxy appears on without covering all traffic.",
     },
     C4: {
       title: "$TZ Timezone Consistency",
       meaning:
-        "Command-line tools inherit the $TZ environment variable, which can differ from the system timezone. A webpage can't read $TZ — the O2 check above only tests the system timezone and doesn't cover this item.",
+        "Compares the $TZ environment variable used by terminal tools against your exit IP timezone. A browser cannot read $TZ — O2 only checks the system timezone.",
     },
   },
 
   /** 检测卡区的两个分区标题（规格第 4 节第 2 项）。 */
   sections: {
     online: {
-      title: "What this page can check (6)",
-      body: "Your browser and the Cloudflare edge cover these — nothing to install locally.",
+      title: "Web checks (6)",
+      body: "Runs in your browser and on the Cloudflare edge — no installation needed.",
     },
     cli: {
-      title: "What only the CLI can check (4)",
-      body: "These four require reading your local environment (local DNS, system proxy and TUN, $TZ). A webpage structurally cannot reach them — only the CLI, running on your machine, can.",
+      title: "CLI-only checks (4)",
+      body: "Requires local OS access or direct-connect probing that a browser cannot perform.",
     },
   },
 
   /** 落地内容三段（规格第 4 节第 3 项）。 */
   landing: {
     why: {
-      title: "Why you need a checkup",
+      title: "Why check your network",
       /** 四栏枚举前的引导句（原型 .why-lede，新增结构性文案）。 */
-      lede: "Tools and services that judge you by your IP are sensitive to your network environment. The most common pitfalls fall into four categories.",
-      /** 四栏枚举，顺序与 O4/O2/O3/C2 对应（原型 .why-grid）。措辞取自对应检测项的 meaning 文案，不新造事实。 */
+      lede: "IP-sensitive tools and services flag subtle network inconsistencies. Four common issues account for most blocks:",
+      /** 四栏枚举，顺序与 O4/O2/O3/C2 对应（原型 .why-grid）。 */
       items: [
         {
           title: "Exit IP type & abuse history",
-          body: "Datacenter IPs, public proxies, and heavily abused IPs are the most direct trigger for anti-abuse controls.",
+          body: "Datacenter ranges, public proxies, and IPs with abuse history trigger blocks fastest.",
         },
         {
-          title: "System vs. exit IP timezone",
-          body: "A timezone mismatch is one of the most common proxy tells: the IP says United States, but the system clock says Beijing time — anti-abuse controls catch that instantly.",
+          title: "Timezone mismatch",
+          body: "An exit IP in one country paired with a system clock in another is an immediate proxy tell.",
         },
         {
           title: "IPv6 leak",
-          body: "Most proxies only handle IPv4. If your machine has IPv6, some traffic slips past the proxy and goes out directly, exposing an address from a different location.",
+          body: "IPv4-only proxies let IPv6 traffic go direct, exposing your real ISP location alongside the proxy.",
         },
         {
-          title: "Local DNS exposure",
-          body: "Your local ISP can see which domains you resolve, even once your other traffic is proxied.",
+          title: "Local DNS configuration",
+          body: "Domestic or ISP resolvers configured on your device can reveal which domains you look up.",
         },
       ],
       /** 前三项标签后缀（原型「网页可测」）；第四项（CLI-only）复用 coverage.needCli，不新造近义词。 */
       checkedOnlineTag: "Checked online",
-      /** 段尾收束句，逐字取自原 why.body 的后半句。 */
-      foot: "This site can check the first three online; your local DNS server's configuration requires reading your local environment, which a webpage structurally cannot access — that's a CLI-only item.",
+      /** 段尾收束句，明示 C2 边界。 */
+      foot: "This page checks the first three online (plus DNS and UDP egress leaks). Reading your local DNS server configuration requires local OS access and is CLI-only.",
     },
     install: {
       title: "Install the CLI for all 10 checks",
-      body: "The web version is a quick first look — it covers 6 items. The CLI covers all 10, including your real public IP, local DNS configuration, proxy/TUN detection, and the $TZ timezone check.",
+      body: "The web page gives a fast 6-item checkup. Install the CLI for all 10 checks — adding real public IP, local DNS config, proxy/TUN state, and $TZ timezone — using direct probes and your own quota.",
       /** 安装命令的适用平台（原型 .install-meta .plat），与 Cargo.toml 的 dist targets 一致。 */
       platforms: "macOS · Linux · Windows",
       /** 安装区块通往 /guide/ 的入口（spec docs/specs/2026-08-14-cli-guide-page.md 决策 3）。 */
-      guideLink: "Read the full CLI guide →",
+      guideLink: "Read the CLI guide →",
       shotAlt:
-        "Preflight terminal report showing medium risk, six online checks (O1–O6) and four local checks (C1–C4).",
+        "Preflight CLI terminal report showing medium risk across 6 online checks (O1–O6) and 4 local checks (C1–C4).",
       shotCaption:
-        "The four local checks at the bottom of the report require access to your device that a browser doesn’t have.",
+        "C1–C4 at the bottom run locally and inspect device settings a browser can't reach.",
     },
     compare: {
-      title: "Web vs. CLI: Full Feature Comparison",
+      title: "Web vs. CLI Comparison",
       columnId: "ID",
       columnItem: "Check item",
       columnWeb: "Web",
@@ -368,27 +364,26 @@ export const EN = {
     },
   },
 
-  /** 页脚双栏披露（原型 .footer-cols）：按「自动发起／需手动触发」拆开，原文一字未改，只是分段。 */
+  /** 页脚双栏披露（原型 .footer-cols）：按「自动发起／需手动触发」拆开。 */
   footer: {
     privacy: "This site stores none of your check results.",
     autoLabel: "Runs automatically",
     autoBody:
-      "Three checks run automatically as soon as the page loads, directly from your browser: the IPv6 check queries ipify, the DNS egress check queries ip-api.com, and the UDP egress check queries stun.cloudflare.com and stun.l.google.com.",
+      "On page load, your browser directly queries ipify (IPv6), ip-api.com (DNS egress), and stun.cloudflare.com / stun.l.google.com (UDP egress).",
     onDemandLabel: "Triggered manually",
     onDemandBody:
-      "The IP risk check requires you to trigger it manually, at which point Cloudflare Turnstile loads for bot verification first, then your exit IP is sent to proxycheck.io and StopForumSpam.",
+      "IP risk check runs only when you trigger it: loads Cloudflare Turnstile for bot verification, then sends your exit IP to proxycheck.io and StopForumSpam.",
   },
 
   errors: {
     network: "Network request failed — please retry shortly.",
     /** 1001 / 4001：前端请求本身不合法，重试不会好转，措辞里不给「稍后重试」的暗示。 */
     badRequest:
-      "The request was invalid, so this item can't be completed. If this persists after a refresh, please let us know.",
-    malformed:
-      "The response was incomplete — this item is treated as a check failure.",
+      "Invalid request — this item couldn't be completed. Refresh and contact us if it persists.",
+    malformed: "Incomplete response — treated as a check failure.",
     rateLimited: "Too many requests — please retry shortly.",
     humanVerification: "Human verification failed — please retry.",
-    upstream: "The data source is unavailable — this item couldn't be checked.",
+    upstream: "Data source unavailable — check could not complete.",
     clientIp: "Couldn't determine your exit IP.",
     unknown: "Check failed — please retry shortly.",
   },
@@ -396,7 +391,7 @@ export const EN = {
   dns: {
     title: "Public DNS Servers · Preflight",
     description:
-      "A curated list of public DNS resolvers — Cloudflare, Google, Quad9, AliDNS and more — with their region and filtering level.",
+      "Curated list of public DNS servers (Cloudflare, Google, Quad9, AliDNS, and more) by region and filtering type.",
     heading: "Public DNS Servers",
     tableHeaders: {
       ip: "IP",
@@ -411,7 +406,7 @@ export const EN = {
       adblock: "Ad-block",
     },
     cliHint:
-      "Want to test which servers actually work from your machine? Run preflight dns --check in the CLI.",
+      "To test reachability and latency from your machine, run preflight dns --check in the CLI.",
   },
 
   /**
@@ -423,94 +418,92 @@ export const EN = {
   guide: {
     title: "CLI Guide · Preflight",
     description:
-      "How to use the Preflight CLI: install, commands and options, exit codes, configuration, JSON output, and common scenarios.",
+      "Preflight CLI usage guide: installation, commands, exit codes, configuration, JSON output, and common workflows.",
     heading: "CLI Guide",
-    lede: "Preflight CLI performs a complete network environment checkup in your terminal — all 10 checks, concluding with an overall verdict and its coverage. It stores no results, and its probes contact third-party services directly, never through this site's servers. This page covers usage only; the meaning of each check is explained on the home page.",
+    lede: "Run all 10 network checks from your terminal with an overall verdict and coverage summary. Probes contact third-party services directly without storing results. See the home page for what each check measures.",
     install: {
       heading: "Installation",
-      intro:
-        "One command per platform — the installer script downloads the matching binary from GitHub Releases:",
+      intro: "Install the prebuilt binary from GitHub Releases:",
       linuxLabel: "Linux / macOS",
       windowsLabel: "Windows (PowerShell)",
-      verify: "After installation, verify:",
+      verify: "Verify the installation:",
     },
     sections: [
       {
         heading: "Quick start",
         paras: [
-          "Running preflight with no arguments starts the checkup — no subcommand is required:",
+          "Run preflight with no arguments to start a checkup — no subcommand needed:",
         ],
         code: ["preflight"],
         table: { headers: [], rows: [] },
         after: [
-          "All probes run concurrently; once they complete, the report is printed in a single pass: the overall verdict (low / medium / high risk, or “insufficient data”) with its coverage (n/10), followed by the detailed result of each check.",
-          "Progress indicators are written to stderr, and only on an interactive terminal — stdout always carries a clean report, so output redirected to a file never contains progress lines.",
+          "Probes run concurrently and print the full report in one pass: overall verdict (low / medium / high risk, or “No verdict yet”) with coverage (n/10), followed by per-check results.",
+          "Progress prints to stderr on interactive terminals only; stdout stays clean for pipes and file redirects.",
         ],
       },
       {
         heading: "Commands and options",
-        paras: ["There are five commands; the checkup is the default:"],
+        paras: [
+          "Five commands; running without a subcommand starts a checkup:",
+        ],
         code: [
-          "preflight [OPTIONS]            # checkup (default command)",
+          "preflight [OPTIONS]            # checkup (default)",
           "preflight dns [--check]        # public DNS server list",
           "preflight config <ACTION>      # view and change configuration",
           "preflight update               # update to the latest release",
-          "preflight uninstall [--purge]  # uninstall (--purge also removes the config)",
+          "preflight uninstall [--purge]  # uninstall (--purge removes config too)",
         ],
         table: {
           headers: ["Option", "Notes"],
           rows: [
             [
               "--lang <LANG>",
-              "Interface language: en / zh-hans. A global option, accepted in any position.",
+              "Interface language (en / zh-hans). Global flag; accepted anywhere.",
             ],
             [
               "--json",
-              "Machine-readable JSON output. Must precede the subcommand.",
+              "Machine-readable JSON output (checkup and dns). Must precede the subcommand.",
             ],
             [
               "-v, --verbose",
-              "Include each check's explanation in the report.",
+              "Expand per-check fields and explanations (default output is compact).",
             ],
-            [
-              "-V / --version",
-              "Print the short version number / full version information.",
-            ],
+            ["-V / --version", "Short version number / full version info."],
           ],
         },
         after: [
-          "When no language is specified explicitly, it is resolved in the following order: the --lang option, the language configuration key, the system locale, then English.",
+          "Language resolution order: --lang > config language > system locale > English (update and uninstall skip the config file).",
         ],
       },
       {
-        heading: "The checkup and its exit codes",
-        paras: ["Exit codes are the contract for script integration:"],
+        heading: "Exit codes and output",
+        paras: ["Exit codes are designed for scripts:"],
         code: [],
         table: {
           headers: ["Exit code", "Meaning"],
           rows: [
             [
               "0",
-              "The checkup completed, regardless of risk level. Read the level from the report or the JSON output, not from the exit code — encoding risk in the exit code would leave scripts unable to distinguish “high risk” from “tool failure”.",
+              "Checkup completed regardless of risk level — read the level from the report or JSON so scripts can separate high risk from tool errors.",
             ],
             [
               "1",
-              "The tool itself failed (invalid configuration, unsupported language, etc.).",
+              "Tool error (invalid configuration, unsupported language, etc.).",
             ],
             [
               "2",
-              "The checkup ran but produced no contributing signal; the verdict is “insufficient data”. The report is still printed.",
+              "Checkup ran but produced no contributing signal (“No verdict yet”). The report still prints.",
             ],
           ],
         },
         after: [
-          "Colored output is disabled automatically when stdout is not a terminal (pipes, redirects); the NO_COLOR environment variable or config set no-color true also disables it. Report width is measured from the terminal window once before rendering; redirected output uses a fixed width.",
+          "Colors turn off automatically on non-TTY stdout (pipes/redirects), or via NO_COLOR / config set no-color true. Width adapts to the terminal and falls back to a fixed width when redirected.",
         ],
       },
       {
         heading: "preflight dns",
         paras: [
-          "Lists the built-in public DNS servers (IP / provider / region / filtering level — the same dataset as this site's DNS list page). With --check, a real DNS query is sent to each server to measure reachability and latency:",
+          "Lists the built-in public DNS servers (IP / Provider / Region / Filter — shared with the DNS list page). Pass --check to send a real UDP query to each server for reachability and latency:",
         ],
         code: [
           "preflight dns",
@@ -522,16 +515,13 @@ export const EN = {
           rows: [
             [
               "ok",
-              "A response was received with a matching TXID, an RCODE of NOERROR, and at least one non-private A record.",
+              "Response received with matching TXID, RCODE NOERROR, and at least one non-private A record.",
             ],
             [
               "suspicious",
-              "A response was received but fails one or more of the above criteria — possible hijacking or pollution.",
+              "Response received but fails one or more criteria above — possible hijacking or pollution.",
             ],
-            [
-              "unreachable",
-              "No valid response was received before the timeout.",
-            ],
+            ["unreachable", "No valid response before timeout."],
           ],
         },
         after: [],
@@ -539,12 +529,12 @@ export const EN = {
       {
         heading: "preflight config",
         paras: [
-          "config path prints the configuration file location; config list and config get print effective values (after merging all sources); config set and config unset write to the file:",
+          "Use path to print the active file path, list / get for effective merged values, and set / unset to update the config file:",
         ],
         code: [
           "preflight config set language zh-hans",
           "preflight config set timeout 20",
-          "preflight config set proxycheck-key   # prompts interactively, never echoed",
+          "preflight config set proxycheck-key   # interactive prompt, hidden input",
           "preflight config unset timeout",
         ],
         table: {
@@ -562,48 +552,27 @@ export const EN = {
           ],
         },
         after: [
-          "The configurable keys form a whitelist — verdict thresholds and check toggles are not configurable.",
-          "The API key deliberately has no plaintext option: it would be written to shell history and appear in ps process listings.",
-          "If a key you have just set is overridden by a higher-priority source (--lang, PROXYCHECK_API_KEY, NO_COLOR), the command reports this on stderr.",
+          "Only these four keys are accepted — verdict thresholds and check toggles are not configurable.",
+          "proxycheck-key has no plaintext flag so keys stay out of shell history and ps listings. If a setting is overridden by a higher-priority source, stderr prints a notice.",
         ],
       },
       {
-        heading: "Configuration sources and precedence",
+        heading: "Config file, precedence, and env vars",
         paras: [
-          "Precedence is fixed: command-line option > environment variable > configuration file > built-in default.",
-          "The configuration file is TOML with underscore-separated keys (proxycheck_key, no_color). Unknown keys are an error rather than being silently ignored — a misspelled key never appears to be “configured but ineffective”. On Unix the file is written with 600 permissions.",
+          "Precedence: CLI flag > environment variable > config file > built-in default.",
+          "The TOML config file uses underscore keys (proxycheck_key, no_color) and rejects unknown keys loudly. Default paths: $XDG_CONFIG_HOME/preflight/config.toml (or ~/.config/preflight/config.toml) on Linux/macOS with mode 600; %APPDATA%\\preflight\\config.toml on Windows.",
         ],
-        code: [],
-        table: {
-          headers: ["Platform", "Config file path"],
-          rows: [
-            [
-              "Linux / macOS",
-              "$XDG_CONFIG_HOME/preflight/config.toml, or ~/.config/preflight/config.toml",
-            ],
-            ["Windows", "%APPDATA%\\preflight\\config.toml"],
-            [
-              "Any",
-              "The PREFLIGHT_CONFIG environment variable points anywhere and wins over both.",
-            ],
-          ],
-        },
-        after: [],
-      },
-      {
-        heading: "Environment variables",
-        paras: [],
         code: [],
         table: {
           headers: ["Variable", "Effect"],
           rows: [
             [
               "PROXYCHECK_API_KEY",
-              "proxycheck key; takes precedence over the configuration file. An empty value is treated as unset.",
+              "Overrides proxycheck_key in the config file; empty value counts as unset.",
             ],
             [
               "NO_COLOR",
-              "Disables colored output whenever present and non-empty (per the no-color.org convention; the value itself is not inspected).",
+              "Disables colored output when present and non-empty (no-color.org convention).",
             ],
             ["PREFLIGHT_CONFIG", "Overrides the config file path."],
           ],
@@ -613,25 +582,25 @@ export const EN = {
       {
         heading: "proxycheck API key",
         paras: [
-          "The IP type & risk check and ownership lookups are performed via proxycheck.io. Without a key, the CLI uses the anonymous allowance (100 queries per day); a free key raises this to 1,000:",
+          "IP risk (O4) and ownership lookups (O1/C1) use proxycheck.io. Without a key, anonymous quota is 100 queries/day per exit IP (shared with other users on the same proxy node); a free key raises this to 1,000/day:",
         ],
         code: [
           "preflight config set proxycheck-key    # or: export PROXYCHECK_API_KEY=…",
-          "preflight config get proxycheck-key    # only reports set / unset",
+          "preflight config get proxycheck-key    # reports set / unset only",
         ],
         table: { headers: [], rows: [] },
         after: [
-          "The key never appears in any output — the report, --json, or error messages. The CLI contacts proxycheck directly using your own quota; requests never pass through this site and do not consume the web version's shared quota.",
+          "The key never appears in reports, --json, or errors. CLI requests go straight to proxycheck using your own quota and never touch the web site's shared quota.",
         ],
       },
       {
         heading: "--json output",
         paras: [
-          "preflight --json prints a single JSON object: verdict (stage and level), coverage (done / failed / total), signals (tri-state: true / false / null — null means unknown, which is distinct from false), and one entry per check under checks (completed entries carry their fields; failed entries carry a reason of upstream, quotaExhausted, or local).",
+          "preflight --json prints a single JSON object: verdict (stage: insufficient / preliminary / full; level is null when insufficient), coverage (done / failed / total), tri-state signals (true / false / null — null means unknown, not false), and per-check entries under checks (failed entries carry reason: upstream, quotaExhausted, or local).",
         ],
         code: [
           "{",
-          '  "verdict":  { "stage": "final", "level": "low" },',
+          '  "verdict":  { "stage": "full", "level": "low" },',
           '  "coverage": { "done": 10, "failed": 0, "total": 10 },',
           '  "signals":  { "ipv6Leak": false, "dnsEgressLeak": false, … },',
           '  "checks":   { "O1": { "status": "done", … }, … }',
@@ -639,7 +608,23 @@ export const EN = {
         ],
         table: { headers: [], rows: [] },
         after: [
-          'preflight --json dns uses a separate schema: { "servers": [ … ] }, each entry carrying ip / name / region / variant, with an additional check block when --check was run.',
+          'preflight --json dns uses a separate schema: { "servers": [ … ] }, with ip / name / region / variant and an optional check object when --check is passed.',
+        ],
+      },
+      {
+        heading: "Update and uninstall",
+        paras: [
+          "Update to the latest release or remove the binary from your machine:",
+        ],
+        code: [
+          "preflight update",
+          "preflight uninstall",
+          "preflight uninstall --purge",
+        ],
+        table: { headers: [], rows: [] },
+        after: [
+          "update checks GitHub Releases and reruns the official installer (official installer copies only; rebuild source installs manually).",
+          "uninstall removes the binary and install receipt while keeping your config; add --purge to remove the default config directory as well (custom PREFLIGHT_CONFIG paths are untouched).",
         ],
       },
     ],
@@ -648,12 +633,12 @@ export const EN = {
       items: [
         {
           title: "After switching proxy nodes",
-          body: "Run a checkup before performing IP-sensitive operations — confirm that DNS, UDP, and IPv6 traffic is not bypassing the proxy, and that the exit IP's risk score is within a normal range.",
+          body: "Confirm DNS, UDP, and IPv6 aren't bypassing the proxy and that exit IP risk is acceptable before using sensitive services.",
           code: ["preflight"],
         },
         {
           title: "Scripts and automation",
-          body: "Combine --json with the exit codes. The risk level is read from the JSON output; the exit code only indicates whether the tool ran to completion.",
+          body: "Pair --json with exit codes: the exit code signals completion, while the risk level comes from JSON.",
           code: [
             "out=$(preflight --json) || exit 1",
             "level=$(echo \"$out\" | jq -r '.verdict.level')",
@@ -662,17 +647,17 @@ export const EN = {
         },
         {
           title: "Proxy enabled, yet still flagged",
-          body: "Review O5 (DNS egress leak), O6 (UDP egress consistency), O3 (IPv6 leak), and C3 (TUN off) in the report; add -v for each check's explanation.",
+          body: "Check O5 (DNS egress), O6 (UDP egress), O3 (IPv6 leak), and C3 (TUN off); add -v for full fields and explanations.",
           code: ["preflight -v"],
         },
         {
           title: "Choosing a usable public DNS",
-          body: "Measure the reachability and latency of every server in the list from your machine, identifying suspicious responses along the way.",
+          body: "Measure reachability and latency for every listed server from your machine while flagging suspicious answers.",
           code: ["preflight dns --check"],
         },
         {
           title: "Probes time out on a slow network",
-          body: "Increase the probe timeout (1–120 seconds).",
+          body: "Raise the probe timeout (1–120 seconds).",
           code: ["preflight config set timeout 30"],
         },
       ],
@@ -688,34 +673,34 @@ export const EN = {
     privacyLink: "Privacy",
     termsLink: "Terms",
     privacy: {
-      updated: "Last updated: 2026-08-14",
+      updated: "Last updated: 2026-12-13",
       title: "Privacy · Preflight",
       heading: "Privacy",
-      lede: "Preflight has no accounts, no database, and no analytics. Nothing you check here is stored.",
+      lede: "No accounts, no database, no analytics. Nothing you check here is stored.",
       sections: [
         {
           heading: "What we store",
-          body: "Nothing. Every check is either computed in your browser or passed straight through to a third party and returned to you. No check result, no IP address, and no report is written to any store we keep.",
+          body: "Nothing personal and no check data. Checks run in your browser or pass through our Worker to third-party APIs and back to you; no IP address, result, or report is stored (only an anonymous daily counter is kept for the shared risk-check quota).",
         },
         {
-          heading: "Third parties your browser contacts",
-          body: "Three checks run automatically as soon as the page loads, directly from your browser: the IPv6 check queries ipify, the DNS egress check queries ip-api.com, and the UDP egress check queries stun.cloudflare.com and stun.l.google.com. The IP risk check only runs when you trigger it: Cloudflare Turnstile loads first for bot verification, then your exit IP is sent to proxycheck.io and StopForumSpam. Each of these services sees your exit IP and handles it under its own privacy policy.",
+          heading: "Third-party services",
+          body: "On page load, your browser directly contacts ipify (IPv6), ip-api.com (DNS egress), and stun.cloudflare.com / stun.l.google.com (UDP egress). When you manually run the IP risk check, your browser loads Cloudflare Turnstile for bot verification, and our Worker forwards your exit IP to proxycheck.io and StopForumSpam. Each service receives your exit IP under its own privacy policy.",
         },
         {
           heading: "Cookies and local storage",
-          body: "This site sets no cookies and runs no analytics. The only thing kept on your device is your theme preference (light / dark / system), stored under the key preflight-theme in localStorage; it never leaves your browser. Your language is decided by the URL path and is not remembered anywhere.",
+          body: "No cookies and no analytics. Only your theme preference (light / dark / system) is saved under preflight-theme in localStorage and never leaves your browser. Language is determined solely by the URL path.",
         },
         {
-          heading: "Risk lookups are untagged",
-          body: "Requests to proxycheck.io carry p=0 and tag=0, so the lookup is not tagged and does not show up as a labelled query in their dashboard.",
+          heading: "Untagged risk lookups",
+          body: "Requests to proxycheck.io carry p=0 (compact output) and tag=0 so lookups are not tagged or logged as labelled detections in their dashboard.",
         },
         {
-          heading: "The command-line tool",
-          body: "The Preflight CLI talks to third-party services directly and never routes your checks through this site. It writes nothing but your own configuration file, on your own machine.",
+          heading: "Command-line tool",
+          body: "Preflight CLI contacts third-party services directly and never routes checks through this site. It stores no check results and only writes your local configuration file when configured.",
         },
         {
           heading: "Hosting",
-          body: "The site runs on Cloudflare Workers. Cloudflare handles the request at its edge as it does for any site on its network.",
+          body: "Hosted on Cloudflare Workers. Cloudflare processes incoming requests at its edge and supplies the exit IP geolocation used by O1.",
         },
       ],
     },
@@ -724,31 +709,31 @@ export const EN = {
       contactHeading: "Contact us",
       title: "Terms · Preflight",
       heading: "Terms",
-      lede: "Short version: this is a free diagnostic tool, offered as is. Use it on networks you are responsible for.",
+      lede: "A free diagnostic tool provided as is — use it only on networks you are authorized to test.",
       sections: [
         {
           heading: "Provided as is",
-          body: "Preflight is provided free of charge, as is, without warranty of any kind. Checks may fail, return stale data, or be unavailable without notice.",
+          body: "Preflight is provided free of charge, as is, with no warranties of any kind. Checks may fail, return outdated data, or become unavailable without notice.",
         },
         {
           heading: "Signals, not guarantees",
-          body: "Every verdict describes signals observed at one moment from one vantage point. A clean result is not a guarantee of anonymity, security, or compliance, and a flagged result is not proof of wrongdoing. Do not rely on this tool as your only basis for a decision that matters.",
+          body: "Results reflect signals observed at one moment from one vantage point. A clean verdict does not guarantee anonymity, security, or compliance, and a flagged result does not prove wrongdoing. Do not rely on it as the sole basis for critical decisions.",
         },
         {
           heading: "Acceptable use",
-          body: "Use Preflight to check networks you own or are authorised to test. Do not automate it against the endpoints at scale, and do not use it as part of an attack or to evade abuse controls. Rate limits and a daily quota apply and may be enforced without notice.",
+          body: "Test only networks you own or are authorized to check. Do not automate high-volume requests against site endpoints, or use Preflight for attacks or evading abuse controls. Rate limits and daily quotas apply and may change without notice.",
         },
         {
           heading: "Third-party services",
-          body: "Checks rely on ipify, ip-api.com, Cloudflare STUN and Turnstile, proxycheck.io, and StopForumSpam. Their data and terms are their own; we make no representation about their accuracy or availability.",
+          body: "Checks rely on ipify, ip-api.com, Cloudflare (STUN and Turnstile), Google STUN, proxycheck.io, and StopForumSpam. Their data, availability, and terms are their own; we make no guarantees regarding them.",
         },
         {
           heading: "Availability",
-          body: "There is no uptime commitment. Endpoints, checks, and this site may change or be withdrawn at any time.",
+          body: "There is no uptime commitment. Endpoints, checks, and the site itself may change or be discontinued at any time.",
         },
         {
           heading: "Liability",
-          body: "To the maximum extent permitted by law, we are not liable for any loss or damage arising from the use of, or reliance on, this site or its results.",
+          body: "To the maximum extent permitted by law, we are not liable for any loss or damage arising from your use of, or reliance on, Preflight or its results.",
         },
       ],
     },

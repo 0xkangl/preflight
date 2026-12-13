@@ -47,3 +47,27 @@ it.each(["en", "zh-hans"] as const)("%s 版隐私说明不展示联系邮箱", (
   expect(html).not.toContain("contact@omnikit.run");
   expect(html).not.toContain("mailto:");
 });
+
+// O6 探测 stun.cloudflare.com 与 stun.l.google.com（src/probes/stun.ts），
+// 使用条款的第三方服务清单不得遗漏 Google STUN。
+it.each([
+  ["en", "Third-party services"] as const,
+  ["zh-hans", "第三方服务"] as const,
+])(
+  "%s 版使用条款的第三方服务一节包含 Google STUN 及全部第三方服务",
+  (lang, heading) => {
+    const html = renderLegal(lang, "terms");
+    const section = html
+      .match(/<section\b[^>]*>.*?<\/section>/gs)
+      ?.find((s) => s.includes(`<h2>${heading}</h2>`));
+
+    expect(section).toBeDefined();
+    expect(section).toContain("ipify");
+    expect(section).toContain("ip-api.com");
+    expect(section).toContain("Cloudflare");
+    expect(section).toContain("STUN");
+    expect(section).toMatch(/Google|stun\.l\.google\.com/i);
+    expect(section).toContain("proxycheck.io");
+    expect(section).toContain("StopForumSpam");
+  },
+);

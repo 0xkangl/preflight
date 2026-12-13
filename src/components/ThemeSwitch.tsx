@@ -124,7 +124,7 @@ export function ThemeSwitch() {
   }, [open]);
 
   const TriggerIcon = ICONS[pref];
-  const label = `${COPY.nav.theme.label}：${COPY.nav.theme[pref]}`;
+  const label = `${COPY.nav.theme.label}${COPY.nav.theme.separator}${COPY.nav.theme[pref]}`;
 
   return (
     <div className="theme-menu" ref={rootRef}>
