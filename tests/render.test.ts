@@ -10,8 +10,11 @@
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { servers } from "../docs/dns-servers.json";
+import { filterServers } from "../src/domain/dnsDirectory";
+import { GuidePage } from "../src/components/GuidePage";
 import { CheckCard, CliListItem } from "../src/components/Card";
 import {
   O1Card,
@@ -833,4 +836,101 @@ describe("检测项数量恒为 O1–O6 六项 + C1–C4 四项（防止重排�
 
     expect(html.match(/<li>/g) ?? []).toHaveLength(CLI_CHECK_IDS.length);
   });
+});
+
+describe("在线检测摘要", () => {
+  it.each([
+    ["ok", false],
+    ["neutral", false],
+    ["warn", true],
+    ["danger", true],
+  ] as const)("%s 状态的摘要与默认展开状态", (tone, expanded) => {
+    const html = renderToStaticMarkup(
+      createElement(
+        CheckCard,
+        {
+          id: "O2",
+          title: COPY.checks.O2.title,
+          status: "done",
+          tone,
+          meaning: COPY.checks.O2.meaning,
+        },
+        "Asia/Tokyo",
+      ),
+    );
+
+    const summary = html.match(/<summary[^>]*>(.*?)<\/summary>/s)?.[1];
+    expect(summary).toContain("O2");
+    expect(summary).toContain(esc(COPY.checks.O2.title));
+    expect(html).toContain("Asia/Tokyo");
+    expect(html).toContain(esc(COPY.checks.O2.meaning));
+    expect(html).toMatch(/<details\b/);
+    expect(/<details[^>]*\bopen\b/.test(html)).toBe(expanded);
+  });
+});
+
+// Nav 里嵌着 ThemeSwitch，它的 useState 初始值在渲染期就要读 window.matchMedia，
+// 而 workers pool 里没有 window。只补这一个方法：useEffect 在 SSR 不执行，
+// localStorage 那条路径 readStoredThemePref 自己有 try/catch 兜底。
+beforeAll(() => {
+  (globalThis as { window?: unknown }).window = {
+    matchMedia: () => ({ matches: false }),
+  };
+});
+
+afterAll(() => {
+  delete (globalThis as { window?: unknown }).window;
+});
+
+describe("公共 DNS 检索", () => {
+  it("空搜索保留完整目录与原有顺序", () => {
+    expect(filterServers("  ", "all")).toEqual(servers);
+  });
+
+  it("服务商搜索忽略大小写和前后空格，并与过滤类型取交集", () => {
+    const hits = filterServers("  ClOuDfLaRe  ", "family");
+
+    expect(hits.map((s) => s.ip)).toEqual(["1.1.1.3", "1.0.0.3"]);
+  });
+
+  it("可按 IP 和地区检索，无匹配时返回空列表", () => {
+    expect(filterServers("8.8.4.4", "all")).toHaveLength(1);
+    expect(filterServers("cy", "all")).toEqual(
+      servers.filter((s) => s.region === "CY"),
+    );
+    expect(filterServers("8.8.4.4", "family")).toEqual([]);
+  });
+});
+
+it("CLI 手册目录链接覆盖安装、使用章节与场景，锚点可定位", () => {
+  const html = renderToStaticMarkup(createElement(GuidePage, { lang: "en" }));
+  const links = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  const targets = links.filter((id) => html.includes(`id="${id}"`));
+
+  expect(new Set(targets).size).toBeGreaterThanOrEqual(
+    COPY.guide.sections.length + 2,
+  );
+});
+
+it("初步中风险结论说明时区不符，并保留评分缺失提示", () => {
+  const html = renderToStaticMarkup(
+    createElement(VerdictPanel, {
+      geo: { status: "done", data: GEO },
+      verdict: { stage: "preliminary", level: "medium" },
+      coverage: COVERAGE,
+      cells: CELLS,
+      input: {
+        signals: {
+          timezoneMismatch: true,
+          ipv6Leak: false,
+          dnsEgressLeak: false,
+          udpEgressMismatch: false,
+        },
+        risk: null,
+      },
+    }),
+  );
+
+  expect(html).toContain(esc(COPY.checks.O2.mismatch));
+  expect(html).toContain(esc(COPY.verdict.preliminaryBadge));
 });

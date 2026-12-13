@@ -9,15 +9,15 @@
 
 ## 长什么样
 
-`preflight --verbose` 在一台开着代理的机器上跑出来的完整输出。结论在最上面——档位、出口 IP、风险分、覆盖度，以及需要注意的几项：
+网页将综合结论、具体异常、检测覆盖度和出口信息放在一起。点击检测项查看详情，异常项默认展开。公共 DNS 清单支持按地址、服务商、地区和类型筛选，CLI 手册支持目录跳转和复制命令。
 
-![preflight --verbose 的输出：Medium risk 结论、覆盖度摘要与在线检测 O1–O6](public/screenshot_cli_check1.png)
+CLI 默认按终端宽度紧凑排列。以下为无色模式的示例输出，使用测试数据与文档专用 IP，展示多项异常时的换行和说明。
 
-往下是本机检测 C1–C4，网页结构性拿不到的就是这四项，也是装 CLI 的理由：
+![综合结论与在线检测](public/screenshot_cli_check1.png)
 
-![preflight --verbose 的输出续：本机检测 C1–C4 与末尾的命令提示](public/screenshot_cli_check2.png)
+![本机检测和命令提示](public/screenshot_cli_check2.png)
 
-不带 `--verbose` 只留结论与每项的取值，没有这些解释段落。截图里的真实 IP 与系统时区已打码。
+使用 `preflight --verbose` 查看各项解释，脚本请使用 `preflight --json`。
 
 ## 安装 CLI
 

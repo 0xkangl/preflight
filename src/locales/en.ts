@@ -96,6 +96,15 @@ export const EN = {
   },
 
   actions: {
+    expand: "Expand all",
+    collapse: "Collapse all",
+    search: "Search IP, provider or region",
+    all: "All filters",
+    empty: "No matching servers",
+    contents: "Contents",
+    copyFailed: "Copy failed",
+    unavailable: "Not comparable",
+    attention: "Needs attention",
     retry: "Retry",
     copy: "Copy",
     copied: "Copied",

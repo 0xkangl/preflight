@@ -80,6 +80,15 @@ export const ZH_HANS: Copy = {
   },
 
   actions: {
+    expand: "展开全部",
+    collapse: "收起全部",
+    search: "搜索 IP、服务商或地区",
+    all: "全部类型",
+    empty: "没有匹配的服务器",
+    contents: "目录",
+    copyFailed: "复制失败",
+    unavailable: "无从比对",
+    attention: "需关注",
     retry: "重试",
     copy: "复制",
     copied: "已复制",

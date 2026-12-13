@@ -1,7 +1,7 @@
 //! 呈现层：把一次体检渲染成人读的报告。
 //!
 //! 参考 Preflight Web 的视觉结构，**不用表格边框**：
-//! 结论区置顶（用户敲完命令第一眼看到结论，不用滚），其下是 10 张检测卡。
+//! 结论区置顶（用户敲完命令第一眼看到结论，不用滚），其下按组紧凑展示 10 项结果，--verbose 展开字段与说明。
 //! 网页的顶部导航与落地内容不移植——终端没有锚点，营销文案对已装用户没有意义。
 //!
 //! 没有固定列宽常量：`ai-ipcheck` 的 `COL_LABEL = 20` 是「多语言不存在」这个假设的化石。
@@ -402,11 +402,13 @@ pub fn report(report: &Report, text: &Text, style: &Style, verbose: bool) -> Str
     let (online, local) = all_cards.split_at(6);
     for (cards, group) in [(online, true), (local, false)] {
         render_group_header(&mut out, cards, group, text, style);
-        let _ = writeln!(out);
         for card in cards {
+            if verbose {
+                let _ = writeln!(out);
+            }
             render_card(&mut out, card, style, verbose);
-            let _ = writeln!(out);
         }
+        let _ = writeln!(out);
     }
 
     render_footer(&mut out, text, style);
@@ -436,7 +438,11 @@ fn render_group_header(out: &mut String, cards: &[Card], online: bool, text: &Te
     let range = format!("{}–{}", first.id.as_str(), last.id.as_str());
     let meta = format!("{} {} · {tail}", cards.len(), g.items);
 
-    let left = format!("  {name}  {}", style.tone(Tone::Dim, &range));
+    let left = format!(
+        "  {}  {}",
+        style.paint("1;34", name),
+        style.tone(Tone::Dim, &range)
+    );
     let rule_width = style
         .width()
         .saturating_sub(display_width(&left) + display_width(&meta) + 2);
@@ -1120,13 +1126,88 @@ fn render_wrapped_after(
     }
 }
 
+impl Row {
+    fn inline(&self, style: &Style, tone: Tone) -> String {
+        match self {
+            Row::Kv(label, value) => format!("{} {value}", style.tone(Tone::Dim, label)),
+            Row::KvOwned(label, value) if value.is_empty() => label.clone(),
+            Row::KvOwned(label, value) => format!("{label} {}", style.tone(Tone::Dim, value)),
+            Row::Cmp {
+                left_label,
+                left,
+                op,
+                right_label,
+                right,
+            } => format!(
+                "{}  {left}  {}  {}  {right}",
+                style.tone(Tone::Dim, left_label),
+                style.tone(tone, op),
+                style.tone(Tone::Dim, right_label),
+            ),
+            Row::Plain(value) => value.clone(),
+        }
+    }
+}
+
+/// 优先将关键值放在标题与状态之间，长字段退回原有的分行排版。
+/// 返回未纳入标题的行，保留归属来源、失败原因、比对说明与修复建议。
+fn compact_values<'a>(head: &mut String, card: &'a Card, style: &Style) -> &'a [Row] {
+    let rows = &card.values;
+    let Some(state) = &card.state else {
+        return rows;
+    };
+    let Some(first) = rows.first() else {
+        return rows;
+    };
+    if card.id == CheckId::O3 && matches!(first, Row::Kv(_, value) if value == state) {
+        return &rows[1..];
+    }
+    let available = style
+        .width()
+        .saturating_sub(display_width(head) + display_width(state) + 4);
+    // O4 的状态词已有分数，能收进标题时省去重复刻度条。
+    let skip = usize::from(card.id == CheckId::O4);
+    let mut parts = Vec::new();
+    let mut used = 0;
+    for row in &rows[skip..] {
+        if matches!(row, Row::Plain(_)) {
+            break;
+        }
+        let part = match (card.id, row) {
+            (CheckId::O1 | CheckId::C1, Row::Kv(_, value)) => value.clone(),
+            (CheckId::O3, Row::Kv(_, value)) => {
+                value.strip_prefix(state).unwrap_or(value).trim().to_owned()
+            }
+            _ => row.inline(style, card.tone),
+        };
+        used += display_width(&part) + if parts.is_empty() { 0 } else { 3 };
+        if used > available {
+            // 归属字段可分开读，其余成组数据保留完整的标签列。
+            if matches!(card.id, CheckId::O1 | CheckId::C1) {
+                break;
+            }
+            return rows;
+        }
+        parts.push(part);
+    }
+    if !parts.is_empty() {
+        let _ = write!(head, "  {}", parts.join(" · "));
+    }
+    &rows[skip + parts.len()..]
+}
+
 fn render_card(out: &mut String, card: &Card, style: &Style, verbose: bool) {
-    let head = format!(
+    let mut head = format!(
         "  {} {}  {}",
         style.tone(card.tone, marker(card.tone)),
         style.tone(Tone::Dim, card.id.as_str()),
         style.bold(card.title),
     );
+    let values = if verbose {
+        &card.values[..]
+    } else {
+        compact_values(&mut head, card, style)
+    };
     match &card.state {
         // 状态词右端对齐（原型 `.ctitle{flex:1}` 把它顶到行尾）：扫一列就能读完
         // 十项结果。标题过长挤不下时退回两格间隔，不折行——状态词是扫读锚点。
@@ -1164,8 +1245,7 @@ fn render_card(out: &mut String, card: &Card, style: &Style, verbose: bool) {
 
     // 卡内的标签列（原型 `.kv` 网格）：宽度取本卡最宽的标签，各卡自适应——
     // 固定列宽是「多语言不存在」那个假设的化石（见文件头）。
-    let label_width = card
-        .values
+    let label_width = values
         .iter()
         .filter_map(|row| match row {
             Row::Kv(label, _) => Some(display_width(label)),
@@ -1176,7 +1256,7 @@ fn render_card(out: &mut String, card: &Card, style: &Style, verbose: bool) {
         .unwrap_or(0);
     let value_indent = format!("{NOTE_INDENT}{}", " ".repeat(label_width + 2));
 
-    for row in &card.values {
+    for row in values {
         // 取值行同样折行：C2／C4／O5／O6 把整句说明放在 `values` 里，其中 O5 的
         // 泄露句是全报告最长的一行（原型改版点 05 点名的反面教材）。
         match row {
@@ -1186,20 +1266,8 @@ fn render_card(out: &mut String, card: &Card, style: &Style, verbose: bool) {
             Row::KvOwned(label, value) => {
                 render_kv(out, label, value, label_width, &value_indent, style)
             }
-            Row::Cmp {
-                left_label,
-                left,
-                op,
-                right_label,
-                right,
-            } => {
-                // 比对符取卡片自身的色调（原型 `.op` 挂状态类），标签降 dim。
-                let line = format!(
-                    "{}  {left}  {}  {}  {right}",
-                    style.tone(Tone::Dim, left_label),
-                    style.tone(card.tone, op),
-                    style.tone(Tone::Dim, right_label),
-                );
+            Row::Cmp { .. } => {
+                let line = row.inline(style, card.tone);
                 render_wrapped(out, &line, style, None, NOTE_INDENT, style.width());
             }
             // 整句说明走说明宽度，取值行走整幅宽度——原型里也是两条不同的上限。
@@ -2309,6 +2377,21 @@ mod tests {
         let out = render(&blank(), false, false);
         assert!(out.contains(&format!("{} 0", text.coverage.done)));
         assert!(out.contains(&format!("{} 10", text.coverage.failed)));
+    }
+
+    #[test]
+    fn compact_ipv6_check_shows_the_result_once_and_keeps_verbose_details() {
+        let mut report = blank();
+        report.o3 = Outcome::Done(ipify::Ipv6::Disabled);
+        let text = copy::text(Lang::En);
+
+        let compact = render(&report, false, false);
+        let verbose = render(&report, false, true);
+
+        assert!(head_line(&compact, "O3").contains(text.values.ipv6_disabled));
+        assert_eq!(compact.matches(text.values.ipv6_disabled).count(), 1);
+        assert!(verbose.contains(text.values.ipv6_disabled));
+        assert!(compact.lines().count() < verbose.lines().count());
     }
 
     #[test]

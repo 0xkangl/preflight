@@ -149,15 +149,14 @@ export function usePanel() {
   }, [runGeo, runIpv6, runDnsEgress, runUdpEgress]);
 
   const coverage = useMemo(() => computeCoverage(panel), [panel]);
-  const verdict = useMemo(
-    () => computeVerdict(verdictInputFrom(panel)),
-    [panel],
-  );
+  const input = useMemo(() => verdictInputFrom(panel), [panel]);
+  const verdict = computeVerdict(input);
 
   return {
     panel,
     coverage,
     verdict,
+    input,
     runGeo,
     runIpv6,
     runRisk,

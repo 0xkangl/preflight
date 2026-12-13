@@ -1,23 +1,13 @@
+import { useState } from "react";
 // /dns/ 与 /zh-hans/dns/ 的独立页面（spec §5）。
 // 只渲染静态表，不做实测（浏览器发不出 DNS 查询，spec §5.2）。
 
-import dnsData from "../../docs/dns-servers.json";
+import { filterServers, type Variant } from "../domain/dnsDirectory";
 import { type Lang } from "../copy";
 import { CopyButton } from "./Card";
 import { Footer } from "./Footer";
 import { Nav } from "./Nav";
 import { useCopy } from "../i18n";
-
-type Variant = "standard" | "security" | "family" | "adblock";
-
-type DnsServer = {
-  ip: string;
-  name: string;
-  region: string;
-  variant: Variant;
-};
-
-const SERVERS = (dnsData as { servers: DnsServer[] }).servers;
 
 function variantLabel(
   variant: Variant,
@@ -28,6 +18,9 @@ function variantLabel(
 
 function DnsShell({ lang }: { lang: Lang }) {
   const COPY = useCopy();
+  const [query, setQuery] = useState("");
+  const [variant, setVariant] = useState("all");
+  const results = filterServers(query, variant);
 
   return (
     <>
@@ -36,6 +29,28 @@ function DnsShell({ lang }: { lang: Lang }) {
       <main className="dns-main">
         <h1>{COPY.dns.heading}</h1>
 
+        <div className="filters">
+          <input
+            type="search"
+            aria-label={COPY.actions.search}
+            placeholder={COPY.actions.search}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select
+            aria-label={COPY.dns.tableHeaders.filter}
+            value={variant}
+            onChange={(e) => setVariant(e.target.value)}
+          >
+            <option value="all">{COPY.actions.all}</option>
+            {Object.entries(COPY.dns.variants).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p role="status">{results.length === 0 ? COPY.actions.empty : null}</p>
         <div className="dns-table-wrap">
           <table className="dns-table">
             <thead>
@@ -47,7 +62,7 @@ function DnsShell({ lang }: { lang: Lang }) {
               </tr>
             </thead>
             <tbody>
-              {SERVERS.map((s) => (
+              {results.map((s) => (
                 <tr key={s.ip}>
                   <td className="dns-ip">
                     <span>{s.ip}</span>

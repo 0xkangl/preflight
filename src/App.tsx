@@ -1,7 +1,6 @@
-// 单页：首屏结论区 + 10 张检测卡 + 落地内容（规格第 4 节）。
-// 语言由路径决定（`/en` 为英文，其余中文），不做 Accept-Language 自动跳转（规格第 7 节）。
-
+// 首页按路径提供英文与简体中文，在线检测和本机能力分区呈现。
 import "./App.css";
+import { useEffect, useState, useRef } from "react";
 
 import { CliListItem } from "./components/Card";
 import {
@@ -29,10 +28,30 @@ import { usePanel } from "./usePanel";
 
 function AppShell({ lang }: { lang: Lang }) {
   const COPY = useCopy();
+  const list = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  function updateExpanded() {
+    setExpanded(!list.current?.querySelector(".check-detail:not([open])"));
+  }
+  const [consentHost, setConsentHost] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const root = list.current;
+    root?.addEventListener("toggle", updateExpanded, true);
+    return () => root?.removeEventListener("toggle", updateExpanded, true);
+  }, []);
+  function toggleChecks() {
+    list.current
+      ?.querySelectorAll<HTMLDetailsElement>(".check-detail")
+      .forEach((item) => {
+        item.open = !expanded;
+      });
+    updateExpanded();
+  }
   const {
     panel,
     coverage,
     verdict,
+    input,
     runGeo,
     runIpv6,
     runRisk,
@@ -59,6 +78,8 @@ function AppShell({ lang }: { lang: Lang }) {
         </header>
 
         <VerdictPanel
+          input={input}
+          consentRef={setConsentHost}
           geo={panel.o1}
           verdict={verdict}
           coverage={coverage}
@@ -68,14 +89,20 @@ function AppShell({ lang }: { lang: Lang }) {
         {/* 两个分区而非穿插（规格第 4 节第 2 项）：先「网页测到了什么」，再「哪些只有 CLI 能测」。 */}
         <section className="checks-group" id="checks">
           <header className="checks-group-head">
-            <h2>{COPY.sections.online.title}</h2>
+            <div className="check-heading">
+              <h2>{COPY.sections.online.title}</h2>
+              <button type="button" onClick={toggleChecks}>
+                {expanded ? COPY.actions.collapse : COPY.actions.expand}
+              </button>
+            </div>
             <p>{COPY.sections.online.body}</p>
           </header>
-          <div className="cards">
+          <div className="cards" ref={list}>
             <O1Card state={panel.o1} onRetry={() => void runGeo()} />
             <O2Card state={panel.o2} onRetry={() => void runGeo()} />
             <O3Card state={panel.o3} onRetry={() => void runIpv6()} />
             <O4Card
+              consentHost={consentHost}
               state={panel.o4}
               onRun={(token) => void runRisk(token)}
               onFail={failRisk}
