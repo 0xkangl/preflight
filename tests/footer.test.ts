@@ -63,19 +63,30 @@ describe("页脚双栏披露", () => {
     ["en", true] as const,
     ["zh-hans", false] as const,
     ["zh-hans", true] as const,
-  ])("%s 版页脚（compact=%s）显示署名和官网，不展示邮箱", (lang, compact) => {
-    const html = renderFooter(lang, compact);
-    const brand = html.match(/<a\b[^>]*>Omnikit<\/a>/)?.[0];
+  ])(
+    "%s 版页脚（compact=%s）版权行显示「© 当年年份 OmniKit. All rights reserved.」，仅 OmniKit 为外链，不含 Preflight 与邮箱",
+    (lang, compact) => {
+      const html = renderFooter(lang, compact);
+      const copyright = html.match(
+        /<([a-z0-9]+)\b[^>]*class="[^"]*\bfooter-copyright\b[^"]*"[^>]*>[\s\S]*<\/\1>/i,
+      )?.[0];
+      const brand = copyright?.match(/<a\b[^>]*>OmniKit<\/a>/)?.[0];
 
-    expect(html.replace(/<[^>]+>/g, "")).toContain(
-      `© ${new Date().getFullYear()} Preflight . Omnikit`,
-    );
-    expect(brand).toContain('href="https://omnikit.run"');
-    expect(brand).toContain('target="_blank"');
-    expect(brand).toContain('rel="noopener noreferrer"');
-    expect(html).not.toContain("contact@omnikit.run");
-    expect(html).not.toContain("mailto:");
-  });
+      expect(copyright).toBeDefined();
+      expect(copyright!.replace(/<[^>]+>/g, "")).toContain(
+        `© ${new Date().getFullYear()} OmniKit. All rights reserved.`,
+      );
+      expect(copyright).toContain("</a>. All rights reserved.");
+      expect(copyright).not.toContain("Preflight");
+      expect(copyright).not.toContain("Omnikit");
+      expect(brand).toBeDefined();
+      expect(brand).toContain('href="https://omnikit.run"');
+      expect(brand).toContain('target="_blank"');
+      expect(brand).toContain('rel="noopener noreferrer"');
+      expect(html).not.toContain("contact@omnikit.run");
+      expect(html).not.toContain("mailto:");
+    },
+  );
 
   // 硬性红线（brief 要点 1）：原型页脚的「本页为设计稿」声明、「示例数据 · 非真实检测」标记
   // 是设计稿的元信息，不是产品内容，落地就等于把设计稿声明发到生产站。

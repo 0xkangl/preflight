@@ -31,4 +31,4 @@
 
 ## 页脚署名与联系邮箱
 
-中英文完整和精简页脚均显示「© 当年年份 Preflight . Omnikit」。仅 Omnikit 在新标签页打开 https://omnikit.run，保留外链保护。页脚不展示邮箱。
+中英文完整和精简页脚均显示「© 当年年份 OmniKit. All rights reserved.」。仅 OmniKit 在新标签页打开 https://omnikit.run，保留外链保护。页脚不展示邮箱。

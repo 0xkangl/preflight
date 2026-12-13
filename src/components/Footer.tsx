@@ -38,15 +38,16 @@ export function Footer({
       )}
       <p className="footer-copyright">
         <span>
-          © {new Date().getFullYear()} Preflight .{" "}
+          © {new Date().getFullYear()}{" "}
           <a
             className="footer-company"
             href="https://omnikit.run"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Omnikit
+            OmniKit
           </a>
+          . All rights reserved.
         </span>
         {/* 法务两页的入口收在右下角。这里只放法务页：DNS 清单是内容资源不是法务页，
             入口在顶栏（Nav 的 .nav-dns），别再往这一组里加。
