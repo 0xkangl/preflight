@@ -62,7 +62,7 @@ describe.each([["en", COPY] as const, ["zh-hans", COPY_ZH_HANS] as const])(
     // Homebrew 那条已摘（需要独立 tap 仓库，见 docs/deployment.md 第 5 节），首选方式是 installer 脚本。
     it("灰卡提示的安装命令与 README 的首选方式一致", () => {
       expect(copy.actions.installCommand).toBe(
-        "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.sh | sh",
+        "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.sh | sh",
       );
       expect(copy.actions.installCommand).not.toContain("ai-ipcheck");
     });
@@ -76,8 +76,8 @@ describe.each([["en", COPY] as const, ["zh-hans", COPY_ZH_HANS] as const])(
     // Windows 是一等支持（dist 有 x86_64-pc-windows-msvc，探测侧有 cfg(windows) 分支），
     // 落地页必须给得出可执行的 Windows 安装方式，而不是只标一句支持。
     it("Windows 安装命令指向 .ps1 installer，且平台标注含 Windows", () => {
-      expect(copy.actions.installCommandWindows).toContain(
-        "preflight-installer.ps1",
+      expect(copy.actions.installCommandWindows).toBe(
+        'powershell -c "irm https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.ps1 | iex"',
       );
       expect(copy.landing.install.platforms).toContain("Windows");
     });

@@ -27,10 +27,10 @@ edition = "2024"
 license = "MIT"
 rust-version = "1.90"
 # dist 生成 installer 的下载 URL 要靠它，缺了 `dist init` 直接报错。
-repository = "https://github.com/changyetech/preflight"
+repository = "https://github.com/0xkangl/preflight"
 # 摘掉 homebrew 后当前没人读它（它是 formula 的必填项），留着是为了将来加回来时不用再想一遍。
 # 指仓库而非 preflight.omnikit.run——自定义域名还是注释状态（wrangler.jsonc），上线后再换。
-homepage = "https://github.com/changyetech/preflight"
+homepage = "https://github.com/0xkangl/preflight"
 
 # Config for 'dist'
 [workspace.metadata.dist]

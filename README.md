@@ -24,22 +24,22 @@ CLI 默认按终端宽度紧凑排列。以下为无色模式的示例输出，�
 **macOS / Linux**
 
 ```bash
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.sh | sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.sh | sh
 ```
 
 **Windows（PowerShell）**
 
 ```powershell
-powershell -c "irm https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.ps1 | iex"
+powershell -c "irm https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.ps1 | iex"
 ```
 
 **从源码**——有 Rust 工具链（1.90+）的话：
 
 ```bash
-cargo install --git https://github.com/changyetech/preflight
+cargo install --git https://github.com/0xkangl/preflight
 ```
 
-**不发布到 crates.io。** 也可以直接从 [Releases](https://github.com/changyetech/preflight/releases) 下对应平台的压缩包，解开把 `preflight` 丢进 `PATH`。预编译二进制覆盖 macOS（Apple Silicon + Intel）、Linux（x86_64 + arm64）与 Windows（x86_64）。
+**不发布到 crates.io。** 也可以直接从 [Releases](https://github.com/0xkangl/preflight/releases) 下对应平台的压缩包，解开把 `preflight` 丢进 `PATH`。预编译二进制覆盖 macOS（Apple Silicon + Intel）、Linux（x86_64 + arm64）与 Windows（x86_64）。
 
 **升级用 `preflight update`**——有新版才下载，复用官方 installer；把上面的安装命令再跑一遍效果相同（源码安装的没有 install receipt，`update` 会拒绝，请重新构建替换）。**没有 Homebrew 通道**——那需要一个独立的 tap 仓库（Homebrew 的命名硬规则，formula 不能住在主仓库里），目前不值这个维护面。
 

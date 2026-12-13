@@ -93,9 +93,9 @@ export const ZH_HANS: Copy = {
     copy: "复制",
     copied: "已复制",
     installCommand:
-      "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.sh | sh",
+      "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.sh | sh",
     installCommandWindows:
-      'powershell -c "irm https://github.com/changyetech/preflight/releases/latest/download/preflight-installer.ps1 | iex"',
+      'powershell -c "irm https://github.com/0xkangl/preflight/releases/latest/download/preflight-installer.ps1 | iex"',
     meaningLabel: "这意味着什么",
   },
 

@@ -105,7 +105,7 @@ wrangler secret put TURNSTILE_SECRET_KEY
 
 | 仓库 | 用途 | 可见性 |
 |---|---|---|
-| `changyetech/preflight` | 主仓库，Web 与 CLI 都在这儿 | **必须 public**，理由见下 |
+| `0xkangl/preflight` | 主仓库，Web 与 CLI 都在这儿 | **必须 public**，理由见下 |
 
 **必须 public**：installer 脚本与预编译二进制都是主仓库的 Release 资产，转私有会让三条安装通道一起断——`installer.sh` 连脚本本身都取不到（401）、`cargo install --git` 要 git 凭证、Releases 页面直接看不见。
 
@@ -152,7 +152,7 @@ wrangler secret put TURNSTILE_SECRET_KEY
 
 | 配置项 | 在哪 | 值 |
 |---|---|---|
-| `repository` | `Cargo.toml` 的 `[workspace.package]` | `https://github.com/changyetech/preflight`。dist 靠它生成 installer 的下载 URL，**缺了 `dist init` 直接报错** |
+| `repository` | `Cargo.toml` 的 `[workspace.package]` | `https://github.com/0xkangl/preflight`。dist 靠它生成 installer 的下载 URL，**缺了 `dist init` 直接报错** |
 | `homepage` | 同上 | 同上。当前非必需（它是给 Homebrew formula 用的），加回 Homebrew 通道时会变成必需，留着省事 |
 | `installers` | `[workspace.metadata.dist]` | `["shell", "powershell"]`。**没有 `homebrew`**，理由见 §3.1 |
 | `github-custom-runners.aarch64-apple-darwin` | 同上 | `macos-15`。dist 0.32.0 默认的 `macos-14` 已不可用，见 [GitHub 运行器清单](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) |

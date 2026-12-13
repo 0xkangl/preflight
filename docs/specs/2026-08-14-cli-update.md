@@ -30,7 +30,7 @@ preflight update    # 已最新：打印当前版本，退出 0；有新版：�
 
 ## 3. 版本探测
 
-- 数据源：`GET {base}/dist-manifest.json`，`base` 默认 `https://github.com/changyetech/preflight/releases/latest/download`。
+- 数据源：`GET {base}/dist-manifest.json`，`base` 默认 `https://github.com/0xkangl/preflight/releases/latest/download`。
   - **不走 api.github.com**——匿名限流每小时 60 次；`releases/latest/download` 端点无 API 限流，且与安装通道同域名，代理环境行为一致。
   - `releases/latest` 恒指向 CLI 最新版依赖 deployment.md §0 的红线「本仓库只有 CLI 发 GitHub Release」。
   - 环境变量 `PREFLIGHT_UPDATE_BASE` 可覆盖 base——测试接缝（集成测试指向本地假服务），不写入用户文档。
