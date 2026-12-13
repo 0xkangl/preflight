@@ -155,6 +155,7 @@ wrangler secret put TURNSTILE_SECRET_KEY
 | `repository` | `Cargo.toml` 的 `[workspace.package]` | `https://github.com/changyetech/preflight`。dist 靠它生成 installer 的下载 URL，**缺了 `dist init` 直接报错** |
 | `homepage` | 同上 | 同上。当前非必需（它是给 Homebrew formula 用的），加回 Homebrew 通道时会变成必需，留着省事 |
 | `installers` | `[workspace.metadata.dist]` | `["shell", "powershell"]`。**没有 `homebrew`**，理由见 §3.1 |
+| `github-custom-runners.aarch64-apple-darwin` | 同上 | `macos-15`。dist 0.32.0 默认的 `macos-14` 已不可用，见 [GitHub 运行器清单](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) |
 | `pr-run-mode` | 同上 | `"skip"`。维持三条 workflow 零交集，见 §3.3 |
 
 `[workspace.metadata.dist]` 与 `[profile.dist]` 两段**由 `dist init` 整段重写**，手写注释会被吞——说明都放在 `Cargo.toml` 文件顶部。改完必须重跑 `dist init --yes` 才会同步到 `.github/workflows/release.yml`。
