@@ -93,25 +93,34 @@ wrangler rollback <deployment-id>
 
 ### 3.1 推荐命令
 
-从仓库根目录的干净 `main` 执行。先确认 `origin` 指向发布仓库，当前提交已通过评审，具备推送 main 和 tag 的权限。需要 Git、Make、Rust（含 rustfmt、clippy）和与根 Cargo.toml 一致的 dist 0.32.0。
+仓库要求通过 PR 更新 main。需要 Git、Make、Bash、已登录的 GitHub CLI（`gh`）、Rust（含 rustfmt、clippy）和与根 Cargo.toml 一致的 [dist 0.32.0](https://github.com/axodotdev/cargo-dist/releases/tag/v0.32.0)。在仓库根目录核对 `origin`，确保有创建 PR、推送分支与标签的权限。
+
+**第一步，提交版本 PR**。将示例版本换成高于当前 CLI 版本的三段数字，不加 v。
 
 ```bash
 git remote -v
 git switch main
 git pull --ff-only origin main
-dist --version
 make cli-publish VERSION=1.0.0
 ```
 
-示例中的版本请换成**大于当前 CLI 版本**的三段数字，不加 v。命令会直接发版。HEAD 与 origin/main 不一致、工作区有改动、版本不合法、本地或远端存在同名 tag 时停止。它依次执行以下操作。
+命令更新 `cli/Cargo.toml` 的包版本，通过 `cargo check` 同步根 `Cargo.lock`。检查通过后，在 `release/cli-v1.0.0` 分支只提交这两个文件，推送分支并创建 PR。此时还没有打标签。
 
-1. 将 `cli/Cargo.toml` 中的包版本改为目标版本，用 `cargo check` 同步根 `Cargo.lock`。
-2. 运行 `make check-cli` 和 `dist plan --tag=cli/v1.0.0`。检查失败不会推送。修复后先检查并还原本次生成的版本改动，再重新执行。
-3. 只提交这两个版本文件，在该提交上创建 `cli/v1.0.0`，原子推送 main 和 tag 到 origin。推送成功仅表示触发发布，仍需检查 Actions。
+**第二步，PR 检查通过并合并后发布**。核对合并后的 main 包含预期变更，使用同一版本再次执行。
+
+```bash
+git switch main
+git pull --ff-only origin main
+make cli-publish VERSION=1.0.0
+```
+
+当目标版本等于当前包版本时，命令会在检查通过后直接为 main 的当前提交创建并推送 `cli/v1.0.0`，触发正式发布。
+
+两个阶段均要求工作区干净、main 与 origin/main 一致、版本合法且没有降级、本地和远端均无同名标签。两次都会运行 `make check-cli` 和 `dist plan`。检查失败不会推送，重试前检查并还原本次生成的版本改动。如果分支已经推送但创建 PR 失败，在该分支用 `gh pr create --base main --fill` 继续。
 
 ### 3.2 手动预检与发布
 
-需要分步操作时，先修改 `cli/Cargo.toml` 的 `[package].version` 为 `1.0.0`，再逐条执行，任何一步失败都应停止。
+从同步的 main 执行 `git switch -c release/cli-v1.0.0` 创建发布分支，修改 `cli/Cargo.toml` 的 `[package].version` 为 `1.0.0`。逐条执行，任何一步失败都应停止。
 
 ```bash
 cargo check
@@ -125,8 +134,15 @@ git diff -- cli/Cargo.toml Cargo.lock
 ```bash
 git add cli/Cargo.toml Cargo.lock
 git commit -m "chore(cli): 发布 1.0.0"
+git push -u origin HEAD
+gh pr create --base main --fill
+# 待 PR 检查通过并合并后
+git switch main
+git pull --ff-only origin main
+make check-cli
+dist plan --tag=cli/v1.0.0
 git tag cli/v1.0.0
-git push --atomic origin main refs/tags/cli/v1.0.0
+git push origin refs/tags/cli/v1.0.0
 ```
 
 ### 3.3 发版后验证
@@ -145,11 +161,11 @@ preflight --json | head      # 跑得起来
 
 ### 3.4 出错了怎么办
 
-- **没有触发**。用 `git ls-remote origin refs/tags/cli/v1.0.0` 核对远端标签及提交。若原子推送被拒，先查明原因，确认远端状态和本地提交后重试推送。
+- **没有触发**。用 `git ls-remote origin refs/tags/cli/v1.0.0` 核对远端标签及提交。若推送被拒，先查明原因，确认远端状态和本地提交后重试推送。
 - **plan 报 `This workspace doesn't have anything for dist to Release!`**。用 `git show cli/v1.0.0:cli/Cargo.toml` 检查标签指向的包版本。重跑旧任务仍会使用旧提交。
 - **同名标签已存在**。先核实 [Releases](https://github.com/0xkangl/preflight/releases) 和运行记录。仅在确认从未发布、旧标签指向已知失败提交且获准替换时，才执行下面的恢复操作。若已发布，修复后发更高的补丁版本。
 
-例如，错误标签指向 0.3.0，准备按 §3.2 提交 1.0.0。先记录并核对旧标签的完整对象 ID，完成检查和版本提交后，用以下操作代替普通打标和推送。远端标签若已变化，推送会被拒绝，需重新核查。
+例如，错误标签指向 0.3.0，准备按 §3.2 通过 PR 升级到 1.0.0。先记录并核对旧标签的完整对象 ID，合并 PR、同步 main 并完成检查后，用以下操作代替普通打标和推送。远端标签若已变化，推送会被拒绝，需重新核查。
 
 ```bash
 git ls-remote origin refs/tags/cli/v1.0.0
@@ -157,7 +173,7 @@ git rev-parse refs/tags/cli/v1.0.0
 # 核对两个 ID 相同，且确为失败的轻量标签
 old=$(git rev-parse refs/tags/cli/v1.0.0)
 git tag -f cli/v1.0.0 HEAD
-git push --atomic --force-with-lease="refs/tags/cli/v1.0.0:$old" origin main refs/tags/cli/v1.0.0
+git push --force-with-lease="refs/tags/cli/v1.0.0:$old" origin refs/tags/cli/v1.0.0
 ```
 
 **CLI 没有回滚**。发出去的 Release 用户可能已经装了，正确做法是**发一个新的补丁版本**。真要撤，才考虑把那个 Release 标为 pre-release 或删掉——但 `releases/latest` 会立刻指向上一个版本，等于把已装用户留在原地。

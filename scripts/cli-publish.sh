@@ -21,8 +21,8 @@ awk -v old="$current" -v new="$version" 'BEGIN {
     split(new, b, /[.]/)
     for (i = 1; i <= 3; i++)
         if (a[i] != b[i]) exit !(b[i]+0 > a[i]+0)
-    exit 1
-}' || stop "目标版本必须高于 $current"
+    exit 0
+}' || stop "目标版本不能低于 $current"
 
 tag=cli/v$version
 ref=refs/tags/$tag
@@ -33,15 +33,27 @@ remote=$(git ls-remote origin refs/heads/main "$ref")
 expected=$(awk -F '"' '/^cargo-dist-version = / { print $2 }' Cargo.toml)
 [[ $(dist --version) == *" $expected" ]] || stop "请安装 dist $expected"
 
-# 只替换独立的包版本行，保留注释和依赖版本。
-updated=$(sed "s/^version = \"[^\"]*\"$/version = \"$version\"/" "$manifest")
-printf '%s\n' "$updated" > "$manifest"
-cargo check
+if [[ $version != "$current" ]]; then
+    command -v gh >/dev/null || stop '请先安装 GitHub CLI'
+    branch=release/cli-v$version
+    # 保留依赖版本和注释。
+    updated=$(sed "s/^version = \"[^\"]*\"$/version = \"$version\"/" "$manifest")
+    printf '%s\n' "$updated" > "$manifest"
+    cargo check
+fi
 make check-cli
 dist plan --tag="$tag"
 
-git diff --exit-code -- . ":(exclude)$manifest" ':(exclude)Cargo.lock'
 git diff --cached --exit-code
-git commit -m "chore(cli): 发布 $version" -- "$manifest" Cargo.lock
-git tag "$tag"
-git push --atomic origin main "$ref"
+if [[ $version != "$current" ]]; then
+    git diff --exit-code -- . ":(exclude)$manifest" ':(exclude)Cargo.lock'
+    git switch -c "$branch"
+    git commit -m "chore(cli): 发布 $version" -- "$manifest" Cargo.lock
+    git push -u origin "$branch"
+    gh pr create --base main --head "$branch" --fill
+    echo "PR 合并后切回 main，执行 git pull --ff-only origin main，再运行 make cli-publish VERSION=$version"
+else
+    git diff --exit-code
+    git tag "$tag"
+    git push origin "$ref"
+fi

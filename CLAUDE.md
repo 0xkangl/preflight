@@ -39,7 +39,7 @@ Web application
 | `make check` | fmt + lint + build + test（**只管 Web**——改一行 CSS 不该等 Rust 编译） |
 | `make cli-build` / `cli-test` / `cli-lint` / `cli-fmt` | CLI 的 cargo 对应命令 |
 | `make cli-release` | CLI release 构建（产物在 `target/release/preflight`） |
-| `make cli-publish VERSION=x.y.z` | 从干净 main 升级 CLI 版本、检查、提交并推送 main 和标签，见 docs/deployment.md §3 |
+| `make cli-publish VERSION=x.y.z` | 从干净 main 创建版本 PR，合并后再次运行推送标签，见 docs/deployment.md §3 |
 | `make check-cli` | CLI 的 fmt + clippy + build + test |
 | `make check-all` | Web 与 CLI 都跑 |
 | `make clean` | 删除 `dist`、`.wrangler` 等产物 |

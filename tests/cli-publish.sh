@@ -29,7 +29,17 @@ if [ "$1" = --version ]; then echo 'dist 0.32.0'; exit 0; fi
 echo "dist $*" >> "$log"
 [ "${fail:-}" != plan ]
 MOCK
-chmod +x "$tmp/cargo" "$tmp/dist"
+cat > "$tmp/gh" <<'MOCK'
+#!/bin/sh
+echo "$*" >> "$log.gh"
+MOCK
+chmod +x "$tmp/cargo" "$tmp/dist" "$tmp/gh"
+release=release/cli-v1.0.0
+
+assert_checks() {
+    printf '%s\n' 'cargo fmt' 'cargo clippy' 'cargo build' 'cargo test' \
+        "dist plan --tag=$tag" | diff - <(sed '/^cargo check$/d' "$log")
+}
 
 # 固定起始版本，保证项目后续发版不会改变测试条件。
 mkdir -p "$tmp/seed/cli" "$tmp/seed/scripts"
@@ -51,6 +61,15 @@ scenario() (
     git init -q -b main
     git config user.name Test
     git config user.email test@example.invalid
+    if [[ "$1" = reject-tag ]]; then
+        for file in cli/Cargo.toml Cargo.lock; do
+            sed '/^name = "preflight"$/ {
+                n
+                s/^version = .*/version = "1.0.0"/
+            }' "$file" > updated
+            mv updated "$file"
+        done
+    fi
     git add .
     git commit -qm initial
     git init -q --bare -b main "$dir/origin"
@@ -59,6 +78,7 @@ scenario() (
     version=1.0.0
     case "$1" in
         invalid) version="$2" ;;
+        ahead) git commit -qm ahead --allow-empty ;;
         dirty) touch untracked ;;
         branch) git switch -qc feature ;;
         local-tag) git tag "$tag" ;;
@@ -71,31 +91,51 @@ scenario() (
     before=$(git ls-remote origin)
     : > "$log"
 
+    : > "$log.gh"
     if [[ "$1" = success ]]; then
+        original=$(git rev-parse main)
         make cli-publish VERSION="$version"
-        [[ $(git -C "$dir/origin" rev-parse main) = "$(git rev-parse HEAD)" ]]
-        [[ $(git -C "$dir/origin" rev-parse "$tag^{commit}") = "$(git rev-parse HEAD)" ]]
-        [[ $(git diff --name-only HEAD~ HEAD) = $'Cargo.lock\ncli/Cargo.toml' ]]
-        [[ -z $(git status --porcelain) ]]
+        grep -Fxq "cargo check" "$log"
+        assert_checks
+        [[ $(git -C "$dir/origin" rev-parse main) = "$original" ]] || exit 1
+        [[ $(git rev-parse main) = "$original" ]] || exit 1
+        [[ -z $(git ls-remote --tags origin) && -z $(git tag) ]] || exit 1
+        [[ $(git -C "$dir/origin" rev-parse "$release") = "$(git rev-parse "$release")" ]] || exit 1
+        [[ $(git diff --name-only main "$release") = $'Cargo.lock\ncli/Cargo.toml' ]] || exit 1
+        [[ -z $(git status --porcelain) ]] || exit 1
         for file in cli/Cargo.toml Cargo.lock; do
-            grep -A1 '^name = "preflight"$' "$file" | grep -Fxq 'version = "1.0.0"'
+            git show "$release:$file" | grep -A1 '^name = "preflight"$' | grep -Fx 'version = "1.0.0"'
         done
-        printf '%s\n' 'cargo check' 'cargo fmt' 'cargo clippy' 'cargo build' 'cargo test' \
-            "dist plan --tag=$tag" | diff - "$log"
+        grep '^pr create ' "$log.gh" | grep -F -- '--base main' | grep -F -- "--head $release"
+
+        # 模拟 GitHub 合并 PR，标签必须指向合并提交。
+        git switch -q main
+        git merge -q --no-ff --no-edit "$release"
+        git push -q origin main
+        merged=$(git rev-parse HEAD)
+        : > "$log"
+        : > "$log.gh"
+        make cli-publish VERSION="$version"
+        assert_checks
+        [[ ! -s "$log.gh" ]] || exit 1
+        [[ $(git -C "$dir/origin" rev-parse main) = "$merged" ]] || exit 1
+        [[ $(git -C "$dir/origin" rev-parse "$tag^{commit}") = "$merged" ]] || exit 1
+        [[ $(git rev-parse HEAD) = "$merged" && -z $(git status --porcelain) ]] || exit 1
     else
         if make cli-publish VERSION="$version" > "$dir/output" 2>&1; then
             cat "$dir/output"
             exit 1
         fi
-        [[ $(git ls-remote origin) = "$before" ]]
+        [[ $(git ls-remote origin) = "$before" ]] || exit 1
+        [[ ! -s "$log.gh" ]] || exit 1
         case "$1" in
             test|plan) grep -q "$1" "$log" ;;
             reject-tag) grep -q 'hook declined' "$dir/output" ;;
-            *) [[ ! -s "$log" ]] ;;
+            *) [[ ! -s "$log" ]] || exit 1 ;;
         esac
     fi
 )
 
 scenario success
-for version in '' v1.0.0 1.0 01.0.0 1.0.0-rc 0.3.0 0.2.9; do scenario invalid "$version"; done
-for name in dirty branch local-tag remote-tag test plan reject-tag; do scenario "$name"; done
+for version in '' v1.0.0 1.0 01.0.0 1.0.0-rc 0.2.9; do scenario invalid "$version"; done
+for name in ahead dirty branch local-tag remote-tag test plan reject-tag; do scenario "$name"; done
