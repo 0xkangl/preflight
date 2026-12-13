@@ -91,31 +91,63 @@ wrangler rollback <deployment-id>
 
 ## 3. 发布 CLI
 
-### 3.1 发版前
+### 3.1 推荐命令
 
-- [ ] `make check-cli` 通过（fmt + clippy + build + test）
-- [ ] `cli/Cargo.toml` 的 `version` 已按 SemVer 提升，`Cargo.lock` 已同步（`cargo check` 会更新）
-- [ ] `dist plan --tag=cli/v<版本>` 解析正确、5 个目标齐全
+仓库要求通过 PR 更新 main。需要 Git、Make、Bash、已登录的 GitHub CLI（`gh`）、Rust（含 rustfmt、clippy）和与根 Cargo.toml 一致的 [dist 0.32.0](https://github.com/axodotdev/cargo-dist/releases/tag/v0.32.0)。在仓库根目录核对 `origin`，确保有创建 PR、推送分支与标签的权限。
+
+**第一步，提交版本 PR**。将示例版本换成高于当前 CLI 版本的三段数字，不加 v。
 
 ```bash
+git remote -v
+git switch main
+git pull --ff-only origin main
+make cli-publish VERSION=1.0.0
+```
+
+命令更新 `cli/Cargo.toml` 的包版本，通过 `cargo check` 同步根 `Cargo.lock`。检查通过后，在 `release/cli-v1.0.0` 分支只提交这两个文件，推送分支并创建 PR。此时还没有打标签。
+
+**第二步，PR 检查通过并合并后发布**。核对合并后的 main 包含预期变更，使用同一版本再次执行。
+
+```bash
+git switch main
+git pull --ff-only origin main
+make cli-publish VERSION=1.0.0
+```
+
+当目标版本等于当前包版本时，命令会在检查通过后直接为 main 的当前提交创建并推送 `cli/v1.0.0`，触发正式发布。
+
+两个阶段均要求工作区干净、main 与 origin/main 一致、版本合法且没有降级、本地和远端均无同名标签。两次都会运行 `make check-cli` 和 `dist plan`。检查失败不会推送，重试前检查并还原本次生成的版本改动。如果分支已经推送但创建 PR 失败，在该分支用 `gh pr create --base main --fill` 继续。
+
+### 3.2 手动预检与发布
+
+从同步的 main 执行 `git switch -c release/cli-v1.0.0` 创建发布分支，修改 `cli/Cargo.toml` 的 `[package].version` 为 `1.0.0`。逐条执行，任何一步失败都应停止。
+
+```bash
+cargo check
 make check-cli
-dist plan --tag=cli/v0.2.0
+dist plan --tag=cli/v1.0.0
+git diff -- cli/Cargo.toml Cargo.lock
 ```
 
-`dist plan` 应当打印 `announcing v0.2.0` 并列出 5 个平台的产物、`preflight-installer.sh`、`preflight-installer.ps1` 与 `preflight.rb`。**打印不出来就别打 tag**——tag 推上去再发现配置错，只能删 tag 重来。
-
-### 3.2 打 tag
+确认版本一致，并列出 macOS（arm64、x86_64）、Linux（arm64、x86_64）、Windows（x86_64）和 `preflight-installer.sh`、`preflight-installer.ps1`。当前未启用 Homebrew。
 
 ```bash
-git tag cli/v0.2.0
-git push origin cli/v0.2.0
+git add cli/Cargo.toml Cargo.lock
+git commit -m "chore(cli): 发布 1.0.0"
+git push -u origin HEAD
+gh pr create --base main --fill
+# 待 PR 检查通过并合并后
+git switch main
+git pull --ff-only origin main
+make check-cli
+dist plan --tag=cli/v1.0.0
+git tag cli/v1.0.0
+git push origin refs/tags/cli/v1.0.0
 ```
-
-**tag 必须是斜杠形式 `cli/v<版本>`。** dist 的解析规则会忽略 `/` 之前非 package 名的前缀，所以这个前缀纯粹是给人看的「这是 CLI 的 tag」标记，与应用叫什么解耦。
-
-推上去之后 `release.yml` 自动：交叉编译 5 个目标 → 生成 `preflight-installer.sh` / `.ps1` → 建 GitHub Release 并上传全部产物。
 
 ### 3.3 发版后验证
+
+在 [Actions](https://github.com/0xkangl/preflight/actions) 核对同一提交的 cli 和 Release 均成功。打开 [最新 Release](https://github.com/0xkangl/preflight/releases/latest)，确认标签、五个平台压缩包、校验和、两个安装脚本及 `dist-manifest.json`。在测试环境安装并验证版本。
 
 ```bash
 curl --proto '=https' --tlsv1.2 -LsSf \
@@ -129,11 +161,20 @@ preflight --json | head      # 跑得起来
 
 ### 3.4 出错了怎么办
 
-| 症状 | 原因 | 怎么办 |
-|---|---|---|
-| 整个 workflow 没触发 | tag 形式不对 | tag 必须含 `major.minor.patch`。删 tag（本地 + 远端）重打 |
-| 交叉编译某个目标失败 | 依赖对该平台不兼容 | 修完提升补丁版本重发。**不要**删 Release 重用同一个 tag——已经装了的用户会拿到内容变了的同名版本 |
-| 装出来的版本号不对 | `cli/Cargo.toml` 的 `version` 与 tag 不一致 | dist 会直接报错拒绝发布，改一致后重打 tag |
+- **没有触发**。用 `git ls-remote origin refs/tags/cli/v1.0.0` 核对远端标签及提交。若推送被拒，先查明原因，确认远端状态和本地提交后重试推送。
+- **plan 报 `This workspace doesn't have anything for dist to Release!`**。用 `git show cli/v1.0.0:cli/Cargo.toml` 检查标签指向的包版本。重跑旧任务仍会使用旧提交。
+- **同名标签已存在**。先核实 [Releases](https://github.com/0xkangl/preflight/releases) 和运行记录。仅在确认从未发布、旧标签指向已知失败提交且获准替换时，才执行下面的恢复操作。若已发布，修复后发更高的补丁版本。
+
+例如，错误标签指向 0.3.0，准备按 §3.2 通过 PR 升级到 1.0.0。先记录并核对旧标签的完整对象 ID，合并 PR、同步 main 并完成检查后，用以下操作代替普通打标和推送。远端标签若已变化，推送会被拒绝，需重新核查。
+
+```bash
+git ls-remote origin refs/tags/cli/v1.0.0
+git rev-parse refs/tags/cli/v1.0.0
+# 核对两个 ID 相同，且确为失败的轻量标签
+old=$(git rev-parse refs/tags/cli/v1.0.0)
+git tag -f cli/v1.0.0 HEAD
+git push --force-with-lease="refs/tags/cli/v1.0.0:$old" origin refs/tags/cli/v1.0.0
+```
 
 **CLI 没有回滚**。发出去的 Release 用户可能已经装了，正确做法是**发一个新的补丁版本**。真要撤，才考虑把那个 Release 标为 pre-release 或删掉——但 `releases/latest` 会立刻指向上一个版本，等于把已装用户留在原地。
 
@@ -143,7 +184,7 @@ preflight --json | head      # 跑得起来
 
 ```bash
 dist init --yes                  # 同步到 .github/workflows/release.yml
-dist plan --tag=cli/v0.2.0       # 复测
+dist plan --tag=cli/v1.0.0       # 替换成当前包版本
 ```
 
 `.github/workflows/release.yml` 是**生成产物，不要手改**——下次 `dist init` 会覆盖。要改行为就改 `Cargo.toml` 里的配置。
