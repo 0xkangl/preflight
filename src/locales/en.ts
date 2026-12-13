@@ -687,8 +687,8 @@ export const EN = {
   legal: {
     privacyLink: "Privacy",
     termsLink: "Terms",
-    updated: "Last updated: 2026-08-14",
     privacy: {
+      updated: "Last updated: 2026-08-14",
       title: "Privacy · Preflight",
       heading: "Privacy",
       lede: "Preflight has no accounts, no database, and no analytics. Nothing you check here is stored.",
@@ -720,6 +720,8 @@ export const EN = {
       ],
     },
     terms: {
+      updated: "Last updated: 2026-12-13",
+      contactHeading: "Contact us",
       title: "Terms · Preflight",
       heading: "Terms",
       lede: "Short version: this is a free diagnostic tool, offered as is. Use it on networks you are responsible for.",

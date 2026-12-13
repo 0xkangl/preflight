@@ -592,8 +592,8 @@ export const ZH_HANS: Copy = {
   legal: {
     privacyLink: "隐私说明",
     termsLink: "使用条款",
-    updated: "最后更新：2026-08-14",
     privacy: {
+      updated: "最后更新：2026-08-14",
       title: "隐私说明 · Preflight",
       heading: "隐私说明",
       lede: "Preflight 没有账号、没有数据库、不做访问统计。你在这里检测的一切都不会被存下来。",
@@ -625,6 +625,8 @@ export const ZH_HANS: Copy = {
       ],
     },
     terms: {
+      updated: "最后更新：2026-12-13",
+      contactHeading: "联系我们",
       title: "使用条款 · Preflight",
       heading: "使用条款",
       lede: "简短版：这是一个免费的诊断工具，按现状提供。请在你自己负责的网络上使用。",
