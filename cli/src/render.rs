@@ -900,24 +900,20 @@ fn char_width(ch: char) -> usize {
     if wide { 2 } else { 1 }
 }
 
-/// 屏幕宽度（列数），跳过 ANSI 转义序列——`\x1b[2m` 这类控制串不占列。
-/// 页脚是先上色再折行的（提示词 dim、命令字面量不 dim），拿原始字符数去折
-/// 会把彩色输出提前折断。
-fn display_width(text: &str) -> usize {
-    let mut width = 0;
-    let mut chars = text.chars();
-    while let Some(ch) = chars.next() {
-        if ch == '\x1b' {
-            for next in chars.by_ref() {
-                if next == 'm' {
-                    break;
-                }
-            }
-        } else {
-            width += char_width(ch);
+/// 跳过不占列的 ANSI 颜色序列，保留原始字节位置，供折行时切片。
+fn visible_chars(text: &str) -> impl Iterator<Item = (usize, char)> {
+    let mut in_escape = false;
+    text.char_indices().filter(move |&(_, ch)| {
+        if in_escape || ch == '\x1b' {
+            in_escape = ch != 'm';
+            return false;
         }
-    }
-    width
+        true
+    })
+}
+
+fn display_width(text: &str) -> usize {
+    visible_chars(text).map(|(_, ch)| char_width(ch)).sum()
 }
 
 /// 右补空格到 `width` 列（标签列对齐用）。已经超宽就原样返回。
@@ -937,26 +933,29 @@ fn pad_to(text: &str, width: usize) -> String {
 /// 归一成单空格等于把对齐拆了。
 fn wrap_lines(text: &str, indent: &str, width: usize) -> Vec<String> {
     let avail = width.saturating_sub(display_width(indent)).max(1);
-    let tokens = break_units(text);
-
     let mut lines = Vec::new();
     let mut current = String::new();
-    for (word, spaces) in tokens {
-        let chunks: Vec<String> = if display_width(&word) > avail {
-            split_by_width(&word, avail)
-        } else {
-            vec![word]
-        };
-        for chunk in chunks {
-            // `current` 的尾部空格已计入宽度，正是词与词之间的那一格。
-            if !current.is_empty() && display_width(&current) + display_width(&chunk) > avail {
-                let line = current.trim_end().to_string();
-                lines.push(line);
+    let mut used = 0;
+    for (word, spaces) in break_units(text) {
+        let mut append = |chunk: &str, width: usize| {
+            if !current.is_empty() && used + width > avail {
+                lines.push(current.trim_end().to_string());
                 current.clear();
+                used = 0;
             }
-            current.push_str(&chunk);
+            current.push_str(chunk);
+            used += width;
+        };
+        let width = display_width(&word);
+        if width <= avail {
+            append(&word, width);
+        } else {
+            for chunk in split_by_width(&word, avail) {
+                append(chunk, display_width(chunk));
+            }
         }
         current.push_str(&spaces);
+        used += spaces.len();
     }
     let last = current.trim_end();
     if !last.is_empty() {
@@ -965,10 +964,6 @@ fn wrap_lines(text: &str, indent: &str, width: usize) -> Vec<String> {
     lines
 }
 
-/// 把一段文本切成「可断单元 + 其后的空格串」。单元内部不允许断行：
-/// 连续的半角字符是一个单元（英文单词、IP、命令），每个全角字符自成单元。
-/// ANSI 转义序列不占列，粘在**后一个**单元的前面——否则断行会把 dim 的起始
-/// 序列留在上一行，颜色跨行泄漏。
 /// 不能出现在行首的全角标点（句读、收尾括号引号）。
 fn no_line_start(ch: char) -> bool {
     matches!(
@@ -998,11 +993,15 @@ fn no_line_end(ch: char) -> bool {
     matches!(ch, '“' | '‘' | '「' | '『' | '（' | '【' | '《' | '〈')
 }
 
+/// 把一段文本切成「可断单元 + 其后的空格串」。单元内部不允许断行：
+/// 连续的半角字符是一个单元（英文单词、IP、命令），每个全角字符自成单元。
+/// ANSI 转义序列不占列，粘在**后一个**单元的前面——否则断行会把 dim 的起始
+/// 序列留在上一行，颜色跨行泄漏。
 fn break_units(text: &str) -> Vec<(String, String)> {
     let mut units: Vec<(String, String)> = Vec::new();
     let mut current = String::new();
     let mut pending = String::new();
-    let mut chars = text.chars().peekable();
+    let mut chars = text.chars();
 
     while let Some(ch) = chars.next() {
         if ch == '\x1b' {
@@ -1065,21 +1064,21 @@ fn break_units(text: &str) -> Vec<(String, String)> {
 }
 
 /// 按列宽把一个无空格可断的长「词」切成多段（超长 URL/ASN 串走这条路）。
-fn split_by_width(word: &str, avail: usize) -> Vec<String> {
+fn split_by_width(word: &str, avail: usize) -> Vec<&str> {
     let mut chunks = Vec::new();
-    let mut current = String::new();
+    let mut start = 0;
     let mut width = 0;
-    for ch in word.chars() {
+    for (index, ch) in visible_chars(word) {
         let w = char_width(ch);
-        if width + w > avail && !current.is_empty() {
-            chunks.push(std::mem::take(&mut current));
+        if width > 0 && width + w > avail {
+            chunks.push(&word[start..index]);
+            start = index;
             width = 0;
         }
-        current.push(ch);
         width += w;
     }
-    if !current.is_empty() {
-        chunks.push(current);
+    if start < word.len() {
+        chunks.push(&word[start..]);
     }
     chunks
 }
@@ -3164,6 +3163,14 @@ mod tests {
         let out = render(&report, false, false);
         assert!(!out.contains(text.checks.c4_fix.fix_label), "{out}");
         assert!(!out.contains("export TZ="), "{out}");
+    }
+
+    #[test]
+    fn long_colored_word_wraps_without_splitting_or_counting_ansi_sequences() {
+        let text = "\x1b[1;31mabcdefghi\x1b[0m";
+        let lines = wrap_lines(text, "  ", 6);
+
+        assert_eq!(lines, ["\x1b[1;31mabcd", "efgh", "i\x1b[0m"]);
     }
 
     #[test]
