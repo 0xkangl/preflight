@@ -1,6 +1,6 @@
 import dnsData from "../../docs/dns-servers.json";
 
-export type Variant = "standard" | "security" | "family" | "adblock";
+type Variant = "standard" | "security" | "family" | "adblock";
 
 type DnsServer = {
   ip: string;
@@ -11,13 +11,14 @@ type DnsServer = {
 
 const SERVERS = (dnsData as { servers: DnsServer[] }).servers;
 
-export function filterServers(query: string, variant: string) {
+export function filterServers(query: string, variant: string): DnsServer[] {
   const term = query.trim().toLowerCase();
   return SERVERS.filter(
     (s) =>
       (variant === "all" || s.variant === variant) &&
-      [s.ip, s.name, s.region].some((value) =>
-        value.toLowerCase().includes(term),
-      ),
+      (term === "" ||
+        s.ip.toLowerCase().includes(term) ||
+        s.name.toLowerCase().includes(term) ||
+        s.region.toLowerCase().includes(term)),
   );
 }

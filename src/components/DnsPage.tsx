@@ -2,21 +2,14 @@ import { useState } from "react";
 // /dns/ 与 /zh-hans/dns/ 的独立页面（spec §5）。
 // 只渲染静态表，不做实测（浏览器发不出 DNS 查询，spec §5.2）。
 
-import { filterServers, type Variant } from "../domain/dnsDirectory";
+import { filterServers } from "../domain/dnsDirectory";
 import { type Lang } from "../copy";
 import { CopyButton } from "./Card";
 import { Footer } from "./Footer";
 import { Nav } from "./Nav";
 import { useCopy } from "../i18n";
 
-function variantLabel(
-  variant: Variant,
-  COPY: ReturnType<typeof useCopy>,
-): string {
-  return COPY.dns.variants[variant];
-}
-
-function DnsShell({ lang }: { lang: Lang }) {
+export function DnsPage({ lang }: { lang: Lang }) {
   const COPY = useCopy();
   const [query, setQuery] = useState("");
   const [variant, setVariant] = useState("all");
@@ -70,7 +63,7 @@ function DnsShell({ lang }: { lang: Lang }) {
                   </td>
                   <td>{s.name}</td>
                   <td className="dns-region">{s.region}</td>
-                  <td>{variantLabel(s.variant, COPY)}</td>
+                  <td>{COPY.dns.variants[s.variant]}</td>
                 </tr>
               ))}
             </tbody>
@@ -83,8 +76,4 @@ function DnsShell({ lang }: { lang: Lang }) {
       </main>
     </>
   );
-}
-
-export function DnsPage({ lang }: { lang: Lang }) {
-  return <DnsShell lang={lang} />;
 }
