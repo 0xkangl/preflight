@@ -11,11 +11,9 @@
 
 网页将综合结论、具体异常、检测覆盖度和出口信息放在一起。点击检测项查看详情，异常项默认展开。公共 DNS 清单支持按地址、服务商、地区和类型筛选，CLI 手册支持目录跳转和复制命令。
 
-CLI 默认按终端宽度紧凑排列。以下为无色模式的示例输出，使用测试数据与文档专用 IP，展示多项异常时的换行和说明。
+运行 `preflight` 可查看综合结论、6 项在线检测和 4 项本机检测。下图展示了中等风险的示例报告。
 
-![综合结论与在线检测](public/screenshot_cli_check1.png)
-
-![本机检测和命令提示](public/screenshot_cli_check2.png)
+![Preflight 中等风险报告，包含在线检测 O1–O6 和本机检测 C1–C4](public/screenshot_cli_check.png)
 
 使用 `preflight --verbose` 查看各项解释，脚本请使用 `preflight --json`。
 
