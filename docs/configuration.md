@@ -221,7 +221,7 @@ preflight config unset timeout         # 移除该键，恢复内置默认
 
 **CLI 发布**
 - [ ] `Cargo.toml` 的 `repository` / `installers` / `pr-run-mode` 都在（§4）
-- [ ] `dist plan --tag=cli/v0.2.0` 解析通过
+- [ ] `dist plan --tag=cli/v<当前包版本>` 解析通过，见 [部署手册 §3](./deployment.md#3-发布-cli)
 
 ---
 

@@ -90,6 +90,10 @@ cli-build: ## Build the Rust CLI
 cli-release: ## Build the Rust CLI (release, target/release/)
 	cargo build --release
 
+.PHONY: cli-publish
+cli-publish: ## Commit and push a new CLI release (VERSION=x.y.z)
+	bash scripts/cli-publish.sh
+
 .PHONY: cli-test
 cli-test: ## Run Rust tests
 	cargo test

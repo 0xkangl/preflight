@@ -105,7 +105,7 @@ make check-all     # 两边都跑
 
 Web 是 React 19 + Vite + Cloudflare Worker，CLI 是 Rust。两端共享 `docs/verdict.md` 与 `docs/verdict-cases.json`——判级规则改一处，两边的 CI 同时变红。
 
-**配置**（环境变量、Worker Secret、GitHub Secrets、CI）见 **[docs/configuration.md](docs/configuration.md)**；**部署与发版**（Cloudflare 上线、回滚、打 `cli/v*` tag 发 CLI）见 **[docs/deployment.md](docs/deployment.md)**。
+**配置**（环境变量、Worker Secret、GitHub Secrets、CI）见 **[docs/configuration.md](docs/configuration.md)**；**部署与发版**（Cloudflare 上线、回滚、用 `make cli-publish VERSION=x.y.z` 提交并推送 CLI 版本和标签）见 **[docs/deployment.md](docs/deployment.md)**。
 
 约定与架构见 [CLAUDE.md](CLAUDE.md)，术语见 [CONTEXT.md](CONTEXT.md)。
 

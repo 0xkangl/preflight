@@ -91,31 +91,47 @@ wrangler rollback <deployment-id>
 
 ## 3. 发布 CLI
 
-### 3.1 发版前
+### 3.1 推荐命令
 
-- [ ] `make check-cli` 通过（fmt + clippy + build + test）
-- [ ] `cli/Cargo.toml` 的 `version` 已按 SemVer 提升，`Cargo.lock` 已同步（`cargo check` 会更新）
-- [ ] `dist plan --tag=cli/v<版本>` 解析正确、5 个目标齐全
+从仓库根目录的干净 `main` 执行。先确认 `origin` 指向发布仓库，当前提交已通过评审，具备推送 main 和 tag 的权限。需要 Git、Make、Rust（含 rustfmt、clippy）和与根 Cargo.toml 一致的 dist 0.32.0。
 
 ```bash
+git remote -v
+git switch main
+git pull --ff-only origin main
+dist --version
+make cli-publish VERSION=1.0.0
+```
+
+示例中的版本请换成**大于当前 CLI 版本**的三段数字，不加 v。命令会直接发版。HEAD 与 origin/main 不一致、工作区有改动、版本不合法、本地或远端存在同名 tag 时停止。它依次执行以下操作。
+
+1. 将 `cli/Cargo.toml` 中的包版本改为目标版本，用 `cargo check` 同步根 `Cargo.lock`。
+2. 运行 `make check-cli` 和 `dist plan --tag=cli/v1.0.0`。检查失败不会推送。修复后先检查并还原本次生成的版本改动，再重新执行。
+3. 只提交这两个版本文件，在该提交上创建 `cli/v1.0.0`，原子推送 main 和 tag 到 origin。推送成功仅表示触发发布，仍需检查 Actions。
+
+### 3.2 手动预检与发布
+
+需要分步操作时，先修改 `cli/Cargo.toml` 的 `[package].version` 为 `1.0.0`，再逐条执行，任何一步失败都应停止。
+
+```bash
+cargo check
 make check-cli
-dist plan --tag=cli/v0.2.0
+dist plan --tag=cli/v1.0.0
+git diff -- cli/Cargo.toml Cargo.lock
 ```
 
-`dist plan` 应当打印 `announcing v0.2.0` 并列出 5 个平台的产物、`preflight-installer.sh`、`preflight-installer.ps1` 与 `preflight.rb`。**打印不出来就别打 tag**——tag 推上去再发现配置错，只能删 tag 重来。
-
-### 3.2 打 tag
+确认版本一致，并列出 macOS（arm64、x86_64）、Linux（arm64、x86_64）、Windows（x86_64）和 `preflight-installer.sh`、`preflight-installer.ps1`。当前未启用 Homebrew。
 
 ```bash
-git tag cli/v0.2.0
-git push origin cli/v0.2.0
+git add cli/Cargo.toml Cargo.lock
+git commit -m "chore(cli): 发布 1.0.0"
+git tag cli/v1.0.0
+git push --atomic origin main refs/tags/cli/v1.0.0
 ```
-
-**tag 必须是斜杠形式 `cli/v<版本>`。** dist 的解析规则会忽略 `/` 之前非 package 名的前缀，所以这个前缀纯粹是给人看的「这是 CLI 的 tag」标记，与应用叫什么解耦。
-
-推上去之后 `release.yml` 自动：交叉编译 5 个目标 → 生成 `preflight-installer.sh` / `.ps1` → 建 GitHub Release 并上传全部产物。
 
 ### 3.3 发版后验证
+
+在 [Actions](https://github.com/0xkangl/preflight/actions) 核对同一提交的 cli 和 Release 均成功。打开 [最新 Release](https://github.com/0xkangl/preflight/releases/latest)，确认标签、五个平台压缩包、校验和、两个安装脚本及 `dist-manifest.json`。在测试环境安装并验证版本。
 
 ```bash
 curl --proto '=https' --tlsv1.2 -LsSf \
@@ -129,11 +145,20 @@ preflight --json | head      # 跑得起来
 
 ### 3.4 出错了怎么办
 
-| 症状 | 原因 | 怎么办 |
-|---|---|---|
-| 整个 workflow 没触发 | tag 形式不对 | tag 必须含 `major.minor.patch`。删 tag（本地 + 远端）重打 |
-| 交叉编译某个目标失败 | 依赖对该平台不兼容 | 修完提升补丁版本重发。**不要**删 Release 重用同一个 tag——已经装了的用户会拿到内容变了的同名版本 |
-| 装出来的版本号不对 | `cli/Cargo.toml` 的 `version` 与 tag 不一致 | dist 会直接报错拒绝发布，改一致后重打 tag |
+- **没有触发**。用 `git ls-remote origin refs/tags/cli/v1.0.0` 核对远端标签及提交。若原子推送被拒，先查明原因，确认远端状态和本地提交后重试推送。
+- **plan 报 `This workspace doesn't have anything for dist to Release!`**。用 `git show cli/v1.0.0:cli/Cargo.toml` 检查标签指向的包版本。重跑旧任务仍会使用旧提交。
+- **同名标签已存在**。先核实 [Releases](https://github.com/0xkangl/preflight/releases) 和运行记录。仅在确认从未发布、旧标签指向已知失败提交且获准替换时，才执行下面的恢复操作。若已发布，修复后发更高的补丁版本。
+
+例如，错误标签指向 0.3.0，准备按 §3.2 提交 1.0.0。先记录并核对旧标签的完整对象 ID，完成检查和版本提交后，用以下操作代替普通打标和推送。远端标签若已变化，推送会被拒绝，需重新核查。
+
+```bash
+git ls-remote origin refs/tags/cli/v1.0.0
+git rev-parse refs/tags/cli/v1.0.0
+# 核对两个 ID 相同，且确为失败的轻量标签
+old=$(git rev-parse refs/tags/cli/v1.0.0)
+git tag -f cli/v1.0.0 HEAD
+git push --atomic --force-with-lease="refs/tags/cli/v1.0.0:$old" origin main refs/tags/cli/v1.0.0
+```
 
 **CLI 没有回滚**。发出去的 Release 用户可能已经装了，正确做法是**发一个新的补丁版本**。真要撤，才考虑把那个 Release 标为 pre-release 或删掉——但 `releases/latest` 会立刻指向上一个版本，等于把已装用户留在原地。
 
@@ -143,7 +168,7 @@ preflight --json | head      # 跑得起来
 
 ```bash
 dist init --yes                  # 同步到 .github/workflows/release.yml
-dist plan --tag=cli/v0.2.0       # 复测
+dist plan --tag=cli/v1.0.0       # 替换成当前包版本
 ```
 
 `.github/workflows/release.yml` 是**生成产物，不要手改**——下次 `dist init` 会覆盖。要改行为就改 `Cargo.toml` 里的配置。
