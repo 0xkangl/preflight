@@ -1,9 +1,6 @@
 // 检测项状态模型（规格第 2 节总表 / 4.1 卡片五态）。
 //
-// 五态 = 未开始 / 检测中 / 已完成 / 检测失败 / 需 CLI，但这五态并非平铺在一个枚举上：
-// 「需 CLI」是仅 CLI 项的**终态**，可在线项永远取不到；反过来仅 CLI 项也永远不可能「检测中」。
-// 因此用两个互不相交的类型分别建模，让「仅 CLI 项处于检测中」这类非法状态在类型层面无法构造，
-// 而不是用一个 status 枚举加可选字段去约定。
+// 仅 CLI 项由固定名册表示，不参与在线检测的状态流转。
 
 import type {
   DnsEgressResult,
@@ -29,12 +26,7 @@ export type OnlineCheck<T> =
   | { status: "done"; data: T }
   | { status: "failed"; reason: string };
 
-/** 仅 CLI 项的唯一状态，终态，不提供重试（规格 4.1）。 */
-export type CliCheck = { status: "needCli" };
-
-export const CLI_CHECK: CliCheck = { status: "needCli" };
-
-/** 整个面板的状态。仅 CLI 项没有运行时状态，故不入此结构——它们恒为 CLI_CHECK。 */
+/** 面板只保存在线检测项的状态。 */
 export type PanelState = {
   o1: OnlineCheck<GeoData>;
   o2: OnlineCheck<TimezoneResult>;
