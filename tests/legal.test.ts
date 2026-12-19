@@ -41,12 +41,17 @@ it.each([["en", "Contact us"] as const, ["zh-hans", "联系我们"] as const])(
   },
 );
 
-it.each(["en", "zh-hans"] as const)("%s 版隐私说明不展示联系邮箱", (lang) => {
-  const html = renderLegal(lang, "privacy");
+it.each(["en", "zh-hans"] as const)(
+  "%s 版隐私说明仅在页脚展示联系邮箱",
+  (lang) => {
+    const html = renderLegal(lang, "privacy");
 
-  expect(html).not.toContain("contact@omnikit.run");
-  expect(html).not.toContain("mailto:");
-});
+    const [body, footer] = html.split("<footer");
+    expect(body).not.toContain("contact@omnikit.run");
+    expect(body).not.toContain("mailto:");
+    expect(footer).toContain('href="mailto:contact@omnikit.run"');
+  },
+);
 
 // O6 探测 stun.cloudflare.com 与 stun.l.google.com（src/probes/stun.ts），
 // 使用条款的第三方服务清单不得遗漏 Google STUN。

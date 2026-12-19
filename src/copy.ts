@@ -4,10 +4,10 @@
 // 语种终态只有 en + zh-hans 两个，且均为完整 `Copy`（规格 §2 决策 9）：
 // 类型强制译全，不再有字段级回落。
 
-import { EN, type Copy } from "./locales/en";
-import { ZH_HANS } from "./locales/zh-hans";
+import { EN, type Copy } from "./locales/en.ts";
+import { ZH_HANS } from "./locales/zh-hans.ts";
 
-export type { Copy } from "./locales/en";
+export type { Copy } from "./locales/en.ts";
 
 export type Lang = "en" | "zh-hans";
 

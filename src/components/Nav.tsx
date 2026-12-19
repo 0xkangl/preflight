@@ -2,6 +2,7 @@
 // 锚点指向首页各分区：在首页用纯片段（原地平滑滚动），在子页带上语种首页路径（整页跳转后落到锚点）。
 
 import { pageUrl, type Lang } from "../copy";
+import { ProductLinks } from "./ProductLinks";
 import { LangSwitch } from "./LangSwitch";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useCopy } from "../i18n";
@@ -39,11 +40,31 @@ export function Nav({
             />
             <path d="M2 16h9l-3 6z" />
           </svg>
-          {/* 品牌名单独包一层：≤352px 时顶栏放不下它，收成只剩 logo 的形态。
+          {/* 品牌名单独包一层：窄屏时顶栏放不下它，收成只剩 logo 的形态。
               用视觉隐藏而非 display:none——否则这个链接只剩 aria-hidden 的 svg，
               读屏读到的是一个没有名字的链接。 */}
           <span className="brand-name">{COPY.nav.brand}</span>
         </a>
+        <button
+          className="product-trigger"
+          type="button"
+          popoverTarget="products"
+          aria-label={COPY.products.name}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z" />
+          </svg>
+          <span>{COPY.products.trigger} ▾</span>
+        </button>
+        <div id="products" popover="auto">
+          <ProductLinks detailed />
+        </div>
         <div className="nav-links">
           <a href={`${anchorBase}#checks`}>{COPY.nav.checks}</a>
           <a href={`${anchorBase}#cli-checks`}>{COPY.nav.cliChecks}</a>
@@ -52,7 +73,7 @@ export function Nav({
           <a href={`${anchorBase}#compare`}>{COPY.nav.compare}</a>
         </div>
         {/* DNS 清单与 CLI 手册是顶栏里仅有的跨页链接，故意不放进 .nav-links：
-            那一组在 900px 以下整组隐藏——锚点靠垂直滚动就能到达，跨页链接不能，
+            那一组在窄屏上整组隐藏——锚点靠垂直滚动就能到达，跨页链接不能，
             隐藏它等于在窄屏彻底断掉这两个页面的入口（Web 面板没有 DNS 检测卡，
             C2 是 CLI-only；手册页在站内的另一个入口只有首页安装区块）。 */}
         {/* 新标签打开：顶栏在检测面板上方常驻，同标签跳走会打断用户正在进行的检测。

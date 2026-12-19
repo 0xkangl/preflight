@@ -1,6 +1,7 @@
 // /privacy/ 与 /terms/ 及其中文版的独立页面（spec docs/specs/2026-08-14-legal-pages.md）。
 
 import { type Lang } from "../copy";
+import { Footer } from "./Footer";
 import { Nav } from "./Nav";
 import { useCopy } from "../i18n";
 
@@ -37,6 +38,7 @@ export function LegalPage({ lang, doc }: { lang: Lang; doc: LegalDoc }) {
         )}
 
         <p className="legal-updated">{page.updated}</p>
+        <Footer lang={lang} compact />
       </main>
     </>
   );
