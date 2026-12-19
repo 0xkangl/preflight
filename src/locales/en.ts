@@ -9,6 +9,31 @@ export const EN = {
     tagline: "Know your network before you use IP-sensitive tools",
   },
 
+  products: {
+    trigger: "Products",
+    name: "OmniKit products",
+    heading: "OmniKit Products",
+    current: "Current",
+    attribution: "An OmniKit product",
+    rights: "All rights reserved.",
+    tools: {
+      label: "Browser local",
+      description: "Use everyday developer tools in your browser.",
+    },
+    sqlite: {
+      label: "Local web app",
+      description: "Inspect SQLite files and run read-only SQL locally.",
+    },
+    preflight: {
+      label: "Online check",
+      description: "Check your IP, DNS and network environment.",
+    },
+    tabs: {
+      label: "Chrome extension",
+      description: "Find, group and save tabs across Chrome windows.",
+    },
+  },
+
   nav: {
     /** 语言切换器无障碍名称的前缀，后接目标语种简写（在 LOCALES 表里，不在文案里翻译），
      *  拼成「Switch language to 中文」（单键直切）。 */

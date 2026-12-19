@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 
-import { getCopy, type Lang } from "./copy";
-import { CopyContext } from "./i18n";
+import { getCopy, type Lang } from "./copy.ts";
+import { CopyContext } from "./i18n.ts";
 
 export function CopyProvider({
   lang,

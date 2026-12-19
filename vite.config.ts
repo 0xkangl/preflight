@@ -4,12 +4,39 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// https://vite.dev/config/
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Footer } from "./src/components/Footer.tsx";
+import { CopyProvider } from "./src/CopyProvider.tsx";
+import { langFromPathname } from "./src/copy.ts";
+
 export default defineConfig({
   // cloudflare()：开发期把 worker/index.ts 跑在真实 workerd 里（DO 配额、限流、Turnstile 全是真实现），
   // 与前端共用一个 Vite dev server，因此 HMR 与 /api/* 同时可用，不需要另起 wrangler dev 做反代。
   // 构建期它读 wrangler.jsonc 作为输入配置，产出可直接部署的输出配置（assets.directory 由它填）。
-  plugins: [react(), cloudflare()],
+  plugins: [
+    react(),
+    cloudflare(),
+    {
+      name: "static-product-footer",
+      apply: "build",
+      transformIndexHtml(html, { path }) {
+        const lang = langFromPathname(path);
+        const footer = renderToStaticMarkup(
+          createElement(
+            CopyProvider,
+            { lang },
+            createElement(Footer, { lang, compact: true }),
+          ),
+        );
+        // 将链接直接写入静态 HTML。React 启动后会用完整页面替换此处内容。
+        return html.replace(
+          '<div id="root"></div>',
+          () => '<div id="root">' + footer + "</div>",
+        );
+      },
+    },
+  ],
   // 多页入口只能挂在 client 环境上：cloudflare() 会额外建一个 worker 构建环境，
   // 写在顶层 build 里会被 worker 环境继承，把两份 HTML 当成 Worker 入口去解析而构建失败。
   environments: {

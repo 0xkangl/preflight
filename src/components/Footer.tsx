@@ -4,10 +4,12 @@
 // 硬性红线：原型页脚里的「本页为设计稿」声明是关于稿件本身的元信息，不是产品内容，
 // 绝不落地——落地就是把设计稿声明发到生产站上。
 
-import { pageUrl, type Lang } from "../copy";
-import { useCopy } from "../i18n";
+import { pageUrl, type Lang } from "../copy.ts";
+import { useCopy } from "../i18n.ts";
 
-// compact：只保留版权行（版权 + 法务链接）。披露两栏讲的是首页检测行为
+import { ProductLinks } from "./ProductLinks.tsx";
+
+// compact：只保留产品导航和版权行。披露两栏讲的是首页检测行为
 // （自动发起/需手动触发），dns/guide 这类静态内容页不发起检测，披露放上去是错误陈述。
 export function Footer({
   lang,
@@ -36,31 +38,39 @@ export function Footer({
           </div>
         </>
       )}
+      <nav className="footer-products" aria-label={COPY.products.heading}>
+        <strong>{COPY.products.heading}</strong>
+        <ProductLinks />
+        <a
+          className="product-attribution"
+          href="https://omnikit.run/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {COPY.products.attribution} ↗
+        </a>
+      </nav>
       <p className="footer-copyright">
         <span>
           © {new Date().getFullYear()}{" "}
           <a
             className="footer-company"
-            href="https://omnikit.run"
+            href="https://omnikit.run/"
             target="_blank"
             rel="noopener noreferrer"
           >
             OmniKit
           </a>
-          . All rights reserved.
+          . {COPY.products.rights}
         </span>
-        {/* 法务两页的入口收在右下角。这里只放法务页：DNS 清单是内容资源不是法务页，
-            入口在顶栏（Nav 的 .nav-dns），别再往这一组里加。
-            路径一律走 pageUrl 拼语种前缀，中文首页的页脚不能把人送去英文子页。
-            一律新标签打开：页脚是查阅入口，不该打断用户正在页面上进行的检测。
-            带 rel="noopener"——即便同源也照挂，避免新页面拿到 window.opener。 */}
         <span className="footer-links">
-          <a href={pageUrl(lang, "/privacy/")} target="_blank" rel="noopener">
-            {COPY.legal.privacyLink}
-          </a>
           <a href={pageUrl(lang, "/terms/")} target="_blank" rel="noopener">
             {COPY.legal.termsLink}
           </a>
+          <a href={pageUrl(lang, "/privacy/")} target="_blank" rel="noopener">
+            {COPY.legal.privacyLink}
+          </a>
+          <a href="mailto:contact@omnikit.run">contact@omnikit.run</a>
         </span>
       </p>
     </footer>

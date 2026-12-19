@@ -3,12 +3,34 @@
 // 多条受 ADR 硬性约束（第三方披露、初步结论标注、零留存声明等），
 // 改动前先读 tests/copy.test.ts 里对应的断言。
 
-import type { Copy } from "./en";
+import type { Copy } from "./en.ts";
 
 export const ZH_HANS: Copy = {
   site: {
     title: "Preflight · 网络环境体检",
     tagline: "使用对 IP 敏感的工具前，先看清当前网络环境",
+  },
+
+  products: {
+    trigger: "产品",
+    name: "OmniKit 产品",
+    heading: "OmniKit 产品",
+    current: "当前",
+    attribution: "OmniKit 旗下产品",
+    rights: "保留所有权利。",
+    tools: {
+      label: "浏览器本地工具",
+      description: "在浏览器中使用日常开发工具。",
+    },
+    sqlite: {
+      label: "本地网页应用",
+      description: "在本地查看 SQLite 数据库并运行只读 SQL。",
+    },
+    preflight: { label: "在线检测", description: "检查 IP、DNS 和网络环境。" },
+    tabs: {
+      label: "Chrome 扩展",
+      description: "跨 Chrome 窗口查找、分组和保存标签页。",
+    },
   },
 
   nav: {
